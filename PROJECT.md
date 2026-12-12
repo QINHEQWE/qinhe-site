@@ -500,6 +500,11 @@ linear-gradient(160deg,rgba(16,22,36,.72),rgba(7,10,18,.8)) padding-box
 
 **音频验证**：`file://` 打开，点播放，等 3 秒，检查：
 
+> 手机端（iPhone/iPad/Android + 触摸）**故意不接 Web Audio**：
+> iOS/Android 的 AudioContext 会被来电、锁屏、系统音频焦点打断，挂起后经 `createMediaElementSource()` 接过去的 `<audio>` 会变成哑的（且不可逆）。
+> 所以 `webAudioSafe` 里对「触摸设备 + 移动 UA」直接返回 false，让 `<audio>` 原生直出，频谱退回模拟柱。
+> 验收：桌面 `QH_PLAYER.hasAnalyser() === true`；手机 UA 下应返回 `false` 且能正常出声。
+
 ```js
 const a = document.querySelector('[data-audio]');
 // paused:false, currentTime 在涨, volume>0, muted:false, error:null
