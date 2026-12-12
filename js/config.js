@@ -176,8 +176,10 @@ window.SITE_CONFIG = {
         title: 'Inferno',
         en: 'INFERNO',
         artist: '澤野弘之',
-        src: 'audio/070c075e035f0f818444a504a307416c45c77cde994b.mp3',
+        album: 'PROMARE ORIGINAL SOUNDTRACK',
+        src: 'audio/inferno.mp3',
         duration: 234,
+        cover: 'audio/covers/inferno.jpg',
         hue: 74,
         glyph: 'star'
       },

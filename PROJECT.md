@@ -57,7 +57,7 @@ window.SITE_CONFIG = {
 };
 ```
 
-`duration` 可以不填，播放器会在后台读元数据补上。但**填上更好**——不填的话 `hydrateDurations()` 会为每个缺项创建一个 probe `<audio>` 去读元数据，虽然不占用播放通道，但会多几次文件请求。当前 6 首里只有 Inferno 没填，因为它的 mp3 还没放进来（见 4.6）。
+`duration` 可以不填，播放器会在后台读元数据补上。但**填上更好**——不填的话 `hydrateDurations()` 会为每个缺项创建一个 probe `<audio>` 去读元数据，虽然不占用播放通道，但会多几次文件请求。当前 6 首的 `duration` 都是实测值。
 
 ---
 
@@ -247,7 +247,7 @@ window.QH_PAGER = {
 **播放列表**
 
 - 第一首换成 Inferno（澤野弘之），`duration: 234`，`hue: 74` + `glyph: 'star'`
-- mp3 已经放进 `audio/070c075e035f0f818444a504a307416c45c77cde994b.mp3`；文件本身没有内嵌封面，所以曲目封面仍是色相渐变 + 星形，想要真封面就丢一张图进 `audio/covers/` 再补 `cover:`
+- mp3 已重命名为 `audio/inferno.mp3`，封面 `audio/covers/inferno.jpg`（PROMARE OST 原盘封面，400×400）；`hue`+`glyph` 保留作为没有封面时的兜底
 
 **网页搜索（两个入口，一套状态）**
 
