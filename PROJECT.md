@@ -518,6 +518,11 @@ node build-assets.mjs    # 重新生成字体子集 + images/skyrim/thumb/ 缩�
 
 ### 4.17 第十五轮：404 / AVIF / 音频瘦身 / RSS / 统计占位
 
+> **换域名只剩一条命令**：`node .qh-tools/build-site-meta.mjs https://新域名`
+> 它会改写 index.html 的 canonical / og:url / og:image / twitter:image / JSON-LD / RSS alternate、
+> sitemap.xml 的 `<loc>`、robots.txt 的 Sitemap 行，并调用 build-feed 重新生成 feed.xml（含 guid）。
+> 常量在脚本顶部 `DEFAULT_SITE`，也可以在命令行传参。
+
 - **404**：根目录 `404.html`，Netlify 自动接管所有未命中路径。它刻意不加载 `main.js`/`pager.js`——分页器会拦截 `/ #` 链接，而这一页的链接必须是真的跳转。样式在 `style.css` 第 17 段（`.err-page`）。
 - **AVIF**：`images/skyrim/**/*.avif` 与同名 jpg 并存，尺寸一致。前端靠 `avifOf()`（`js/main.js` 顶层工具）把 `x.jpg` 推成 `x.avif`，用 `<picture><source type="image/avif">` 包住 `<img>`；灯箱是 `#lbSrc` + `#lbImg` 两层。**没有 avif 的图会自动回落**，不存在的 source 不影响渲染。
   - 生成命令（本机临时 ffmpeg，工程外）：`-vf scale=in_range=full:out_range=full,format=yuv444p -c:v libaom-av1 -crf 28 -still-picture 1 -cpu-used 4 -color_range pc -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1`
