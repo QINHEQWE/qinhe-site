@@ -212,7 +212,7 @@ window.SITE_CONFIG = {
         title: 'One Last Kiss',
         en: 'ONE LAST KISS',
         artist: '宇多田ヒカル',
-        album: 'One Last Kiss',
+        album: 'One Last Kiss · 2021',
         src: 'audio/one-last-kiss.mp3',
         duration: 253,
         cover: 'audio/covers/1824020871.jpg'
