@@ -128,6 +128,31 @@
     });
   }
 
+  /* ---------------- 页底「下一章」入口 ----------------
+     滚轮只管页内滚动，滚到页底继续滚什么都不发生；右边那几道刻度太淡，
+     不足以提示"还有下一页"。这里给每一页末尾补一个不抢戏的入口，点一下就翻页。
+     序号和名称直接从导航链接里取——导航改了，这里跟着改。
+     首屏已经有 SCROLL 提示，最后一页没有下一章，都跳过。 */
+  function buildNextHints() {
+    pages.forEach(function (p, k) {
+      if (k >= pages.length - 1 || p.id === 'home') return;
+      var nextId = pages[k + 1].id;
+      var link = navLinks.filter(function (a) { return normId(a.getAttribute('href')) === nextId; })[0];
+      var noEl = link && link.querySelector('i');
+      var no = noEl ? noEl.textContent.trim() : pad2(k + 2);
+      var name = link ? link.textContent.replace(no, '').trim() : nextId;
+      var a = document.createElement('a');
+      a.className = 'page-next';
+      a.href = '#' + nextId;
+      a.setAttribute('aria-label', '下一页：' + name);
+      a.innerHTML = '<span>' + no + '</span><b>' + name + '</b>' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">' +
+        '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var foot = p.querySelector('.footer');
+      if (foot) p.insertBefore(a, foot); else p.appendChild(a);
+    });
+  }
+
   /* ---------------- 窄屏翻页胶囊 ----------------
      手机上刻度条是收起来的，全靠上下滑容易不知道还有下一页；
      右下角给一个 03 / 06 加两个箭头。桌面端交给 CSS 隐藏。 */
@@ -306,6 +331,7 @@
 
   /* ---------------- 初始化 ---------------- */
   buildRail();
+  buildNextHints();
 
   pages.forEach(function (p) {
     p.addEventListener('scroll', function () { if (pages[idx] === p) queueProgress(); }, { passive: true });

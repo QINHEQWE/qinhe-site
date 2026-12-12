@@ -115,6 +115,20 @@
     var p = 0;
     var close = function () { box.classList.add('done'); };
 
+    /* 静态站没有任何异步加载，这根进度条是假的——它是个仪式，不是加载。
+       每天打开都要白等半秒，对一个"打开就是为了搜索"的首页来说太贵。
+       所以：只在第一次来时放完整动画，之后直接跳过；系统开了「减少动态效果」也跳过。
+       注意不能把节点删掉：pager.js 在这之前已经拿到了它的引用，
+       删掉后它永远等不到 .done，翻页会被 overlayOpen() 一直拦住。 */
+    var seen = false;
+    try { seen = localStorage.getItem('qh_boot_seen') === '1'; } catch (e) { seen = false; }
+    if (seen || reduceMotion) {
+      box.style.transition = 'none';
+      close();
+      return;
+    }
+    try { localStorage.setItem('qh_boot_seen', '1'); } catch (e) { /* 无痕模式下写不进去，下次照放 */ }
+
     var timer = setInterval(function () {
       p = Math.min(100, p + 22 + Math.random() * 22);
       if (fill) fill.style.width = p + '%';
@@ -530,7 +544,13 @@
                   + 0.14 * Math.random());
           target = Math.max(0.05, Math.min(1, target));
         } else {
-          target = 0.1 + 0.07 * Math.sin(now * 1.1 + i * 0.42) + 0.05 * Math.sin(now * 2.3 - i * 0.9);
+          /* 待机不是躺平：柱子铺到中段、整体慢慢呼吸，
+             否则右侧频谱区上半截是一大片空。 */
+          var idleBreath = 0.5 + 0.5 * Math.sin(now * 0.55);
+          target = (0.26 + 0.22 * idleBreath)
+                 + 0.1 * Math.sin(i * 0.42 + now * 0.9)
+                 + 0.05 * Math.sin(i * 0.9 - now * 0.7);
+          target = Math.max(0.07, Math.min(0.88, target));
         }
         var ease = (live && !synthMode) ? 0.34 : (isPlaying ? 0.2 : 0.08);
         bars[i] = bars[i] == null ? target : bars[i] + (target - bars[i]) * ease;
@@ -1281,7 +1301,7 @@
         ? '<figure class="work-media media-' + imgs.length + '">' + imgs.map(function (src, k) {
             var alt = (w.alts && w.alts[k]) || (k === 0 && w.imageAlt) || w.title || '';
             return '<img src="' + esc(src) + '" alt="' + esc(alt) + '"' +
-              ' loading="lazy" decoding="async" width="2000" height="829">';
+              ' loading="lazy" decoding="async" width="2000" height="690">';
           }).join('') + '</figure>'
         : '';
 
@@ -1441,7 +1461,23 @@
     document.addEventListener('pointerover', function (e) {
       var t = e.target.closest ? e.target.closest('a,button,input,.hobby-stage,.track-row,.np-track,.np-vol-track,.music-vol-track') : null;
       ring.classList.toggle('is-hover', !!t);
+      /* 文本输入框里把自定义光标收掉：原生 I 形光标本来就在，
+         再压一个 34px 的圆环上去会挡住插入符，搜索框又是每天要用的地方。 */
+      var typing = e.target.closest ? e.target.closest('input[type="text"],input[type="search"],textarea') : null;
+      document.body.classList.toggle('cursor-text', !!typing);
     });
+  })();
+
+  /* ------------------------------------------------------------
+     10.5 快捷键标注按平台显示
+     ------------------------------------------------------------
+     导航栏那个 kbd 写死的是 ⌘K，可 title 写的是 "Ctrl/⌘ + K"。
+     在 Windows 上看到 ⌘ 只会让人以为这个功能没有快捷键。 */
+  (function platformKeys() {
+    var plat = (navigator.userAgentData && navigator.userAgentData.platform) ||
+               navigator.platform || navigator.userAgent || '';
+    var isMac = /Mac|iPhone|iPad|iPod/i.test(plat);
+    $$('.nav-cmd kbd').forEach(function (k) { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
   })();
 
   /* ------------------------------------------------------------
@@ -1522,10 +1558,11 @@
       var ox = (W - cell * N) / 2, oy = 26 + (H - 46 - cell * N) / 2;
       ctx.clearRect(0, 0, W, H);
 
-      // 棋盘
-      ctx.fillStyle = 'rgba(255,255,255,.03)';
+      // 棋盘：待机时很慢地呼吸一下，免得三张卡并排时只有这块是死的
+      var breath = 0.5 + 0.5 * Math.sin(performance.now() / 2100);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.026 + breath * 0.016).toFixed(3) + ')';
       ctx.fillRect(ox, oy, cell * N, cell * N);
-      ctx.strokeStyle = 'rgba(255,255,255,.05)';
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.042 + breath * 0.03).toFixed(3) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (var i = 0; i <= N; i++) {

@@ -6,6 +6,15 @@
    ============================================================ */
 
 /* ---------------- 1. 变量 ---------------- */
+/* 自托管的 Latin 显示字体：只给大标题和序号用，中文继续走系统字体。
+   22KB variable woff2（OFL 协议），同域加载，不算外部依赖。 */
+@font-face{
+  font-family:"Space Grotesk";
+  font-style:normal; font-weight:300 700; font-display:swap;
+  src:url("../assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 :root{
   /* 配色：主色 / 辅色 / 点缀色，RGB 三元组供 rgba() 使用
      刻意压低了饱和度：高级感来自克制，不是来自更亮的霓虹 */
@@ -35,6 +44,7 @@
   /* 标题专用：大字号下用光学尺寸更合适的 Display 变体（Win11 自带，其它系统自动回落） */
   --font-display:"Segoe UI Variable Display","Segoe UI","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Source Han Sans CN","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   --font-mono:"Cascadia Mono","JetBrains Mono","SF Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace;
+  --font-latin:"Space Grotesk","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
 
   /* 动效统一用快而干脆的曲线：迅速感 = 响应快，不是动得多 */
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -49,7 +59,7 @@ html[data-theme="amber"] { --c1:#ffc078; --c1-rgb:255,192,120; --c2:#ff8fab; --c
 /* ---------------- 2. 基础 ---------------- */
 *,*::before,*::after{ box-sizing:border-box; }
 
-html{ scroll-behavior:smooth; scroll-padding-top:calc(var(--nav-h) + 16px); }
+html{ scroll-padding-top:calc(var(--nav-h) + 16px); }
 
 body{
   margin:0;
@@ -223,6 +233,14 @@ body.has-spot .bg-spot{ opacity:1; }
 }
 body.cursor-on{ cursor:none; }
 body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
+/* 文本输入框保留原生 I 形光标：搜索框是每天要用的地方，
+   插入符被一个 34px 的圆环压着会很难受。指针进输入框时 JS 会给 body 加 .cursor-text，
+   把自定义光标整个淡出——opacity 是 JS 逐帧写在内联样式上的，所以这里要 !important。 */
+body.cursor-on input[type="text"],
+body.cursor-on input[type="search"],
+body.cursor-on textarea{ cursor:text; }
+body.cursor-text .cursor,
+body.cursor-text .cursor-ring{ opacity:0 !important; }
 
 /* 滚动进度条 */
 .scroll-progress{
@@ -415,7 +433,8 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 
 /* ---------------- 6.5 分页容器 ----------------
    整站不再是一根长滚动条：main 固定成一屏，每个 .page 自己内部滚。
-   页内滚到边再继续滚 → 翻到下一页；视觉上像一叠玻璃片上下滑过。
+   滚轮只滚页内、滚到边就停住（不翻页）；翻页走 PageDown / 页边的 ↑↓ / 触屏滑动 /
+   导航 / 右侧刻度条 / 页底「下一章」入口。视觉上像一叠玻璃片上下滑过。
    分页逻辑在 js/pager.js，这里只管"一次只有一页是活的"。 */
 #pager{ position:fixed; inset:0; z-index:2; overflow:hidden; }
 .page{
@@ -484,6 +503,7 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 .pagechip button:disabled{ opacity:.25; cursor:default; }
 .pagechip .pc-no{ min-width:52px; text-align:center; color:var(--ink); }
 .pagechip .pc-no i{ font-style:normal; color:var(--ink-faint); }
+.pagechip .pc-no{ font-family:var(--font-latin); letter-spacing:.1em; }
 .pagechip .pc-no em{ font-style:normal; color:var(--ink); }
 @media (max-width:900px){
   .pagechip{ display:flex; }
@@ -491,8 +511,38 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   .page.section{ padding-bottom:calc(clamp(48px,8vh,96px) + 26px); }
 }
 
+/* ---------- 页底「下一章」入口 ----------
+   滚轮只管页内滚动（pager.js 明确不翻页），加上 overscroll-behavior:contain，
+   桌面端滚到页底继续滚是什么都不发生的——右边那四道刻度太淡，不足以提示"还有下一页"。
+   这里在每页内容末尾放一个不抢戏的入口，点击翻页。首屏已有 SCROLL 提示，不再重复。 */
+.page-next{
+  display:flex; align-items:center; gap:11px;
+  width:fit-content; align-self:center; margin:clamp(34px,6vh,64px) auto 0;
+  padding:9px 18px 9px 16px; border-radius:999px;
+  border:1px solid var(--line); background:rgba(8,12,20,.42);
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.2em; color:var(--ink-faint);
+  transition:color .2s, border-color .2s, background .2s, transform .2s var(--ease);
+}
+.page-next span{ color:var(--c1); }
+.page-next b{
+  font-family:var(--font-sans); font-weight:500; font-size:12.5px;
+  letter-spacing:.16em; color:var(--ink-dim);
+}
+.page-next svg{ flex:none; color:var(--ink-faint); transition:transform .2s var(--ease), color .2s; }
+.page-next:hover{
+  color:var(--ink); border-color:rgba(var(--c1-rgb),.45); background:rgba(var(--c1-rgb),.07);
+}
+.page-next:hover b{ color:var(--ink); }
+.page-next:hover svg{ transform:translateY(2px); color:var(--c1); }
+/* .section > * 把子元素统一成 width:min(1180px,100%)，这里要压回去 */
+.page.section > .page-next{ width:fit-content; align-self:center; }
+/* 最后一页的内容已经贴着页脚了，不再加这一条 */
+.page-last .page-next{ display:none; }
+
 /* ---------------- 6.6 作品 ----------------
-   一页两列卡片：左边序号 + 标题，右边状态标注，底部一条入口。
+   一页三列小卡：左边序号 + 标题，右边状态标注，底部一条入口。
+   带图的封面卡横跨整行，剩下的小卡一行三张正好填满——两列时每张卡有四成是空的，
+   奇数张还会被拉成一条几乎全空的通栏。
    故意不做得比领域卡更花——作品要的是"清单感"。 */
 .works-lead{
   max-width:60ch; margin-bottom:clamp(24px,4vh,38px);
@@ -501,7 +551,7 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 /* 引言要和卡片左边缘对齐：容器宽度铺满 1180，文字仍从左边开始 */
 .section .works-lead{ max-width:none; margin-inline:auto; }
 .works{
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(12px,1.6vw,20px);
 }
 .work{
@@ -525,20 +575,11 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   box-shadow:0 1px 0 rgba(255,255,255,.12) inset, 0 22px 46px -28px rgba(0,0,0,.9);
 }
 .work:hover::before{ opacity:1; }
-/* 普通卡是奇数张时，最后一张会孤零零占半行。
-   让它独占整行并改成横向排布：顶部信息条通栏，下面左文右入口。 */
-.works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even),
-.works:not(:has(.work-featured)) .work:last-child:nth-child(odd){
-  grid-column:1 / -1;
-  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end;
-  gap:12px 36px;
-}
-.works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even) .work-top,
-.works:not(:has(.work-featured)) .work:last-child:nth-child(odd) .work-top{ grid-column:1 / -1; }
-.works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even) .work-foot,
-.works:not(:has(.work-featured)) .work:last-child:nth-child(odd) .work-foot{
-  grid-column:2; grid-row:2; margin-top:0;
-}
+/* 三列下的孤行保护：封面卡占掉第一行后，剩下的小卡凑不满最后一行时，
+   让最后一张通栏——避免又出现"一张卡独占半行、右侧全空"的版式。
+   有封面卡时小卡的起点是第 2 个子元素，所以孤行落在 3n+2；没有封面卡时落在 3n+1。 */
+.works:has(.work-featured) > .work:not(.work-featured):last-child:nth-child(3n+2),
+.works:not(:has(.work-featured)) > .work:last-child:nth-child(3n+1){ grid-column:1 / -1; }
 .work-top{ display:flex; align-items:center; gap:10px; }
 .work-no{
   font-family:var(--font-mono); font-size:11px; letter-spacing:.16em;
@@ -596,7 +637,9 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   position:relative; margin:0; background:#05070d;
   display:flex; flex-direction:column; gap:1px;
 }
-.work-media img{ display:block; width:100%; object-fit:cover; }
+/* 游戏截图本身又亮又暖（雪原日落那张是全页最亮的一块），直接摆进页面会把
+   "低饱和青紫"的基调拉跑。统一压一档饱和度和亮度——原图在灯箱里看，不受影响。 */
+.work-media img{ display:block; width:100%; object-fit:cover; filter:saturate(.84) contrast(1.04) brightness(.9); }
 /* 一张：撑满整列高度 */
 .work-media.media-1 img{ flex:1 1 auto; height:100%; min-height:250px; }
 /* 两张：上下各 2.3:1，中间 1px 缝就是分隔线 */
@@ -685,13 +728,18 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   margin-bottom:18px;
 }
 .kicker-line{ width:44px; height:1px; background:linear-gradient(90deg,transparent,var(--c1)); }
+/* 窄屏上这行字改成 21 个字，再配 .34em 的字距就会顶满整个屏幕——收一点 */
+@media (max-width:900px){
+  .hero-kicker{ font-size:10.5px; letter-spacing:.16em; gap:10px; }
+  .kicker-line{ width:26px; }
+}
 
 /* 大标题：厚重无衬线 + 自上而下极淡的渐变。不做故障错位、不做描边残影——
    稳重的做法是让字本身立住，而不是靠特效撑场面。
    注意用 display:block：inline-block 会和上一行的 kicker 挤在同一行里。 */
 .hero-title{
   position:relative; display:block; width:fit-content;
-  font-family:var(--font-display); font-weight:800;
+  font-family:var(--font-latin); font-weight:800;
   font-size:clamp(56px,12.5vw,172px); line-height:.98; letter-spacing:-.012em;
   margin:0 0 14px -3px;
   perspective:1100px;
@@ -899,7 +947,7 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   pointer-events:none; user-select:none;
 }
 .section-no{
-  font-family:var(--font-mono); font-size:13px; letter-spacing:.22em; color:var(--c1);
+  font-family:var(--font-latin); font-size:14px; font-weight:500; letter-spacing:.16em; color:var(--c1);
   padding:5px 0;
 }
 .section-title{
@@ -1112,7 +1160,7 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
    底部一条波形，右下角一个播放键。 */
 .music-bg{
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-  filter:blur(26px) saturate(130%) brightness(.85); opacity:.34; transform:scale(1.2);
+  filter:blur(26px) saturate(105%) brightness(.84); opacity:.34; transform:scale(1.2);
   pointer-events:none;
 }
 [data-stage="music"] canvas{ position:relative; z-index:1; }
@@ -1205,6 +1253,10 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   display:flex; justify-content:space-between; align-items:center;
   padding-top:13px; border-top:1px solid var(--line);
   font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; color:var(--ink-faint);
+  /* 链接组沉底：三张卡被 grid 拉成等高，但链接行数各不相同（游戏 4 行 / AI 2 行 / 音乐 3 行）。
+     不沉底的话 AI 卡底部会空出一块，三张卡的最后一行也不在同一条基线上。
+     留白跑到链接组上方，读起来才是"有意留白"而不是"卡片没装满"。 */
+  margin-bottom:auto;
 }
 .hobby-foot b{ color:var(--accent); font-weight:600; }
 
@@ -1287,7 +1339,7 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 .np-glow.is-on{ opacity:1; }
 .np-glow img{
   position:absolute; left:-8%; top:-35%; width:116%; height:170%;
-  object-fit:cover; filter:blur(42px) saturate(160%); opacity:.46;
+  object-fit:cover; filter:blur(42px) saturate(118%); opacity:.44;
   transform:scale(1.08); transition:transform 1.4s var(--ease);
 }
 .collection.is-playing .np-glow img{ transform:scale(1.2); }
@@ -1613,9 +1665,12 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 .connect-lead{ color:var(--ink-dim); margin-bottom:26px; font-size:16px; }
 
 .socials{
-  display:grid; grid-template-columns:1fr;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
 }
+/* 单数张时最后一行只剩一张：让它通栏，而不是孤零零占半行。
+   网易云那张本来就是"歌单 · 我的收藏"，通栏也说得过去。 */
+.socials > .social:last-child:nth-child(odd){ grid-column:1 / -1; }
 
 .social{
   position:relative; display:flex; align-items:center; gap:18px;
@@ -1949,16 +2004,6 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   .hobby-desc{ min-height:0; }
   .socials{ grid-template-columns:1fr; }
   .works{ grid-template-columns:1fr; max-width:620px; }
-  .works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even),
-  .works:not(:has(.work-featured)) .work:last-child:nth-child(odd){
-    display:flex; flex-direction:column; align-items:stretch; gap:10px;
-  }
-  .works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even) .work-top,
-  .works:not(:has(.work-featured)) .work:last-child:nth-child(odd) .work-top{ grid-column:auto; }
-  .works:has(.work-featured) .work:not(.work-featured):last-child:nth-child(even) .work-foot,
-  .works:not(:has(.work-featured)) .work:last-child:nth-child(odd) .work-foot{
-    grid-column:auto; grid-row:auto; margin-top:6px;
-  }
   .profile{ grid-template-columns:1fr; }
   .idcard{ max-width:460px; }
   /* 轨道装置在大标题上方放不下：改成靠右缩小，标题字号同步收一点 */

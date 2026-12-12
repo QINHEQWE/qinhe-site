@@ -405,6 +405,30 @@ window.QH_PAGER = {
 
 > 注：§2 / §3 里关于视觉细节（间距、配色权重、区块序号样式）的描述以本节为准；结构与功能（分页、作品卡、灯箱、播放器）仍按前文。
 
+### 4.15 外部评审落地（第十三轮）
+
+按 WorkBuddy 那份「审美 + 性能」评审逐条改（1–11 全部落地）：
+
+1. **作品网格 2 列 → 3 列**：封面卡通栏（`grid-column:1/-1`），剩下 02/03/04 一行三张填满；删掉旧的"孤立卡通栏"规则，换成 3 列下的 `3n+2` / `3n+1` 孤行保护。≤1080px 仍是单列。
+2. **领域卡底部沉底**：`.hobby-foot{ margin-bottom:auto }`，三张卡的链接组底部同一条基线（实测都是 733px）。
+3. **连接页 2 列**：`.socials{ grid-template-columns:repeat(2,minmax(0,1fr)) }`，网易云那张通栏（`last-child:nth-child(odd)`）。
+4. **页底「下一章」入口**：`pager.js` 的 `buildNextHints()` 给每页末尾插 `.page-next`（序号 + 名称 + ↓，点击翻页）；首页和最后一页跳过。注意 `.section > *` 会把它拉成 1180 宽，必须有 `.page.section > .page-next{ width:fit-content; align-self:center }` 压回去。
+5. **开机层不再白等**：`#boot` 只在首次访问（`qh_boot_seen`）且未开 `prefers-reduced-motion` 时播；否则直接 `close()`。节点不能删——`pager.js` 已持有引用，删了会永远等不到 `.done`。
+6. **两个细节**：导航 `kbd` 按平台显示 `⌘K` / `Ctrl K`（`platformKeys()`）；输入框保留 I 形光标（`body.cursor-text` 淡出自定义光标）。
+7. **外来图片降调**：`.work-media img{ filter:saturate(.84) contrast(1.04) brightness(.9) }`；音乐卡虚化底 `saturate 130%→105%`、播放器 glow `160%→118%`。
+8. **游戏卡待机不再死黑**：棋盘底色/网格线随 `performance.now()/2100` 慢呼吸（`.026–.042` / `.042–.072`）。
+9. **待机频谱铺开**：idle 目标从 `0.1±` 提到 `0.26–0.48` 的慢呼吸，柱子推到中段并整体起伏。
+10. **Hero kicker 换成有用信息**：`WELCOME TO MY SPACE` → `QINHE.SYS · 游戏 / AI / 音乐`；窄屏 `letter-spacing .34em→.16em`、`12px→10.5px`（否则 21 个字会顶满 390px）。
+11. **自托管 Latin 显示字体**：`assets/fonts/space-grotesk-latin.woff2`（22KB variable，OFL），`--font-latin` 只给 `.hero-title` / `.section-no` / `.pagechip .pc-no` 用，中文继续走系统字体；`index.html` 里 `preload`，`netlify.toml` 给 `/assets/fonts/*` 加 30 天缓存。
+
+顺手清掉的三处代码问题：
+
+- `html{ scroll-behavior:smooth }` 是死代码（文档本身不滚动），删掉。
+- `6.5 分页容器` 的注释写着"滚到边再继续滚 → 翻到下一页"，与 `pager.js` 实际行为相反，已改成"滚轮只滚页内、到边停住"。
+- 作品图 `width="2000" height="829"`（2.41:1）与 CSS 的 `aspect-ratio:2.9/1` 对不上，改成 `2000×690`，避免预留高度算错引起跳动。
+
+> 资源版本号本轮升到 `?v=20261213d`；改 CSS/JS 后记得同步升，手机缓存很顽固。
+
 ---
 
 ## 5. 关键坑（踩过，别再踩）
