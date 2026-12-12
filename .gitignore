@@ -1,0 +1,17 @@
+# 依赖 / 系统
+Thumbs.db
+desktop.ini
+*.log
+
+# 编辑器 / 工具
+.vscode/
+.idea/
+
+# 其它 AI 工留在目录里的元数据（不属于站点）
+.commandcode/
+.workbuddy/
+.workbuddy-ai/
+
+# 本地临时
+.DS_Store
+*.tmp

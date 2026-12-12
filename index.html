@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QINHE · 游戏 / AI / 音乐</title>
+<meta name="description" content="QINHE 的个人站点 —— 游戏、AI、音乐。">
+<meta name="theme-color" content="#05070d">
+
+<!-- 分享预览 / SEO：换自定义域名时，改这一段的 canonical、og:url、og:image、twitter:image 四处 -->
+<link rel="canonical" href="https://qinhe-site.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QINHE.SYS">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="QINHE · 游戏 / AI / 音乐">
+<meta property="og:description" content="在游戏里构建世界，在 AI 里探索未知，在音乐里安放情绪。">
+<meta property="og:url" content="https://qinhe-site.netlify.app/">
+<meta property="og:image" content="https://qinhe-site.netlify.app/images/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="天际 · 雪原日落">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QINHE · 游戏 / AI / 音乐">
+<meta name="twitter:description" content="在游戏里构建世界，在 AI 里探索未知，在音乐里安放情绪。">
+<meta name="twitter:image" content="https://qinhe-site.netlify.app/images/og-cover.jpg">
+
+<!-- 字体：全部使用系统字体栈，不请求任何外部资源（国内访问零延迟） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070d'/%3E%3Cpath d='M32 7l21.6 12.5v25L32 57 10.4 44.5v-25z' fill='none' stroke='%235ef2ff' stroke-width='3'/%3E%3Ctext x='32' y='41' font-size='24' font-family='Consolas,monospace' font-weight='700' fill='%23e9f1ff' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=20261212b">
+
+<!-- 内容配置：改内容只改 js/config.js -->
+<script src="js/config.js"></script>
+</head>
+<body>
+
+<!-- ============ 无脚本兜底 ============
+     脚本一关，开机层永远不会关、档案/领域/连接也都是空的。
+     这里换一张静态页：只读内容 + 主要链接。有 JS 时这段完全不渲染。 -->
+<noscript>
+  <style>
+    .boot,.nav,.rail,.cursor,.cursor-ring,main,.footer,.toast,.cmd,.search{ display:none !important; }
+  </style>
+  <div class="no-js">
+    <div class="no-js-inner">
+      <p class="no-js-kicker">游戏 / AI / 音乐</p>
+      <h1 class="no-js-title">QINHE</h1>
+      <p class="no-js-lead">在游戏里构建世界，在 AI 里探索未知，在音乐里安放情绪。</p>
+      <p class="no-js-text">你好，我是 QINHE。打游戏、折腾 AI、听音乐。也是天际 MOD 爱好者，喜欢折腾画面、材质和光影，把游戏世界调成自己喜欢的样子。</p>
+      <ul class="no-js-links">
+        <li><a href="https://www.nexusmods.com/profile/QINHE777">NexusMods<em>天际 MOD · 作品</em></a></li>
+        <li><a href="https://hsinfox.netlify.app/#home">心同人站<em>我的另一个网站</em></a></li>
+        <li><a href="https://space.bilibili.com/13313729">哔哩哔哩<em>视频 · 动态</em></a></li>
+        <li><a href="https://www.xiaohongshu.com/user/profile/5c80d1610000000010026e33">小红书<em>笔记 · 种草</em></a></li>
+        <li><a href="https://weibo.com/u/5678303542">微博<em>日常 · 动态</em></a></li>
+        <li><a href="https://music.163.com/#/my/m/music/playlist?id=400504425">网易云音乐<em>歌单 · 收藏</em></a></li>
+      </ul>
+      <p class="no-js-hint">完整版需要 JavaScript：音乐播放器、终端、贪吃蛇、网页搜索都在里面。</p>
+    </div>
+  </div>
+</noscript>
+
+<!-- ============ 开机加载层 ============ -->
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo">QINHE<span>.SYS</span></div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+    <div class="boot-text" id="bootText">LOADING 0%</div>
+  </div>
+</div>
+
+<!-- ============ 背景层 ============ -->
+<canvas id="bg" class="bg-canvas"></canvas>
+<!-- 极光：三团缓慢漂移的柔光，是整个页面的"光源" -->
+<div class="bg-aurora" aria-hidden="true">
+  <i class="au au-1"></i><i class="au au-2"></i><i class="au au-3"></i>
+</div>
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+<div class="bg-spot" id="bgSpot" aria-hidden="true"></div>
+<div class="bg-vignette"></div>
+
+<!-- 自定义光标 -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- 滚动进度 -->
+<div class="scroll-progress"><i id="scrollBar"></i></div>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="nav">
+  <a href="#home" class="nav-logo">
+    <span class="nav-logo-mark"></span>
+    <span class="nav-logo-text">QINHE</span>
+  </a>
+
+  <nav class="nav-links" id="navLinks">
+    <a href="#profile" data-nav><i>01</i>档案</a>
+    <a href="#hobbies" data-nav><i>02</i>领域</a>
+    <a href="#works" data-nav><i>03</i>作品</a>
+    <a href="#terminal" data-nav><i>04</i>终端</a>
+    <a href="#connect" data-nav><i>05</i>连接</a>
+  </nav>
+
+  <div class="nav-right">
+    <button class="nav-now" id="navNow" type="button" aria-label="正在播放，点击跳转播放器" hidden>
+      <i class="nav-now-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>
+      <span class="nav-now-text" id="navNowText">—</span>
+    </button>
+    <button class="nav-icon-btn nav-search" id="searchBtn" type="button" aria-label="网页搜索" title="网页搜索 (/)">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="3.8" ry="8.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.6 12h16.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <button class="nav-icon-btn" id="themeBtn" type="button" aria-label="切换主题色" title="切换主题色 (T)">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor"/></svg>
+    </button>
+    <button class="nav-cmd" id="cmdBtn" type="button" aria-label="打开命令面板" title="命令面板 (Ctrl/⌘ + K)">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <kbd>⌘K</kbd>
+    </button>
+    <span class="nav-status"><i class="dot"></i><b id="clock">--:--:--</b></span>
+    <button class="nav-burger" id="burger" aria-label="菜单"><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- 右侧刻度导航：内容由 JS 按导航链接生成，滚动进入内容后淡入 -->
+<nav class="rail" id="rail" aria-label="区块导航"></nav>
+
+<main id="pager">
+
+  <!-- ============ 首页 Hero ============ -->
+  <section class="hero page" id="home">
+    <div class="hero-body">
+      <div class="hero-kicker">
+        <i class="kicker-line"></i>
+        <span>WELCOME TO MY SPACE</span>
+      </div>
+
+      <h1 class="hero-title" id="heroTitle" aria-label="QINHE">
+        <span class="hero-title-main" aria-hidden="true">QINHE</span>
+      </h1>
+
+      <p class="hero-role">
+        <span id="typewriter"></span><span class="caret"></span>
+      </p>
+
+      <p class="hero-intro" id="heroIntro"></p>
+
+      <div class="hero-cta">
+        <a href="#connect" class="btn btn-primary" data-magnetic>
+          <span>建立连接</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#terminal" class="btn btn-ghost" data-magnetic>
+          <span>打开终端</span>
+        </a>
+      </div>
+
+      <!-- 常驻搜索条：每天打开就能直接敲关键词，引擎选择 / 最近搜索都在这里 -->
+      <form class="hs" id="heroSearch" role="search" autocomplete="off">
+        <div class="hs-engines" role="tablist" aria-label="搜索引擎">
+          <button type="button" role="tab" data-engine="baidu" aria-selected="true">百度</button>
+          <button type="button" role="tab" data-engine="bing" aria-selected="false" tabindex="-1">Bing</button>
+          <button type="button" role="tab" data-engine="google" aria-selected="false" tabindex="-1">Google</button>
+        </div>
+        <div class="hs-bar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input type="text" id="heroSearchInput" spellcheck="false" aria-label="搜索关键词" placeholder="用 百度 搜索…">
+          <span class="hs-enter" aria-hidden="true">↵</span>
+          <button class="hs-go" type="submit" aria-label="搜索">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="hs-recent" id="heroRecent" hidden></div>
+      </form>
+    </div>
+
+    <!-- 首屏右侧的轨道装置：与档案卡头像同源的六边形语言，用来平衡左侧的大标题 -->
+    <div class="hero-orbit" aria-hidden="true">
+      <svg viewBox="0 0 520 520">
+        <defs>
+          <linearGradient id="orbGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--c1)"/>
+            <stop offset="100%" stop-color="var(--c2)"/>
+          </linearGradient>
+          <radialGradient id="orbCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--c1)" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="var(--c1)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="260" cy="260" r="210" fill="url(#orbCore)"/>
+        <g class="orb-ring orb-ring-1">
+          <polygon points="260,56 437,158 437,362 260,464 83,362 83,158" fill="none" stroke="url(#orbGrad)" stroke-width="1.2" opacity=".5"/>
+        </g>
+        <g class="orb-ring orb-ring-2">
+          <polygon points="260,104 395,182 395,338 260,416 125,338 125,182" fill="none" stroke="url(#orbGrad)" stroke-width="1" stroke-dasharray="5 9" opacity=".45"/>
+        </g>
+        <g class="orb-ring orb-ring-3">
+          <polygon points="260,156 350,208 350,312 260,364 170,312 170,208" fill="none" stroke="url(#orbGrad)" stroke-width="1" opacity=".32"/>
+        </g>
+        <circle class="orb-track" cx="260" cy="260" r="246" fill="none" stroke="var(--c1)" stroke-width=".8" opacity=".16" stroke-dasharray="2 14"/>
+        <circle class="orb-dot orb-dot-1" cx="260" cy="14" r="3.2" fill="var(--c1)"/>
+        <circle class="orb-dot orb-dot-2" cx="506" cy="260" r="2.4" fill="var(--c2)"/>
+        <text x="260" y="278" text-anchor="middle" class="orb-glyph">Q</text>
+      </svg>
+    </div>
+
+    <a href="#profile" class="scroll-hint" aria-label="向下滚动">
+      <span>SCROLL</span>
+      <i></i>
+    </a>
+  </section>
+
+  <!-- ============ 01 档案 ============ -->
+  <section class="section page" id="profile">
+    <div class="section-head" data-reveal>
+      <span class="section-no">01</span>
+      <h2 class="section-title">档案<em>PROFILE</em></h2>
+      <span class="section-line"></span>
+      <span class="section-ghost" aria-hidden="true">01</span>
+    </div>
+
+    <div class="profile">
+      <!-- 左侧：身份卡 -->
+      <div class="card idcard" data-reveal data-tilt>
+        <div class="idcard-top">
+          <div class="idcard-avatar">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="var(--c1)"/>
+                  <stop offset="100%" stop-color="var(--c2)"/>
+                </linearGradient>
+              </defs>
+              <polygon class="av-hex" points="60,6 108,33 108,87 60,114 12,87 12,33" fill="none" stroke="url(#avGrad)" stroke-width="1.6"/>
+              <polygon class="av-hex2" points="60,20 96,40 96,80 60,100 24,80 24,40" fill="none" stroke="url(#avGrad)" stroke-width="1" opacity=".45"/>
+              <text x="60" y="74" text-anchor="middle" class="av-text">Q</text>
+            </svg>
+          </div>
+          <div class="idcard-id">
+            <div class="idcard-name" id="idName">QINHE</div>
+            <div class="idcard-code">ID <b id="idCode">QH-0001</b></div>
+          </div>
+        </div>
+
+        <ul class="idcard-rows">
+          <li><span>STATUS</span><b class="ok"><i class="dot"></i><span id="idStatus">ONLINE</span></b></li>
+          <li><span>BASE</span><b id="idCity">—</b></li>
+          <li><span>FOCUS</span><b>游戏 / AI / 音乐</b></li>
+          <li><span>BUILD</span><b>2026</b></li>
+        </ul>
+
+        <div class="idcard-barcode" aria-hidden="true"></div>
+      </div>
+
+      <!-- 右侧：自我介绍 -->
+      <div class="profile-text" data-reveal>
+        <div class="bio" id="bio"></div>
+        <div class="tags" id="tags"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 领域 ============ -->
+  <section class="section page" id="hobbies">
+    <div class="section-head" data-reveal>
+      <span class="section-no">02</span>
+      <h2 class="section-title">领域<em>DOMAINS</em></h2>
+      <span class="section-line"></span>
+      <span class="section-ghost" aria-hidden="true">02</span>
+    </div>
+
+    <div class="hobbies" id="hobbyGrid"></div>
+  </section>
+
+  <!-- ============ 03 作品 ============ -->
+  <!-- 内容全在 js/config.js 的 works 里，加一条就多一张卡 -->
+  <section class="section page" id="works">
+    <div class="section-head" data-reveal>
+      <span class="section-no">03</span>
+      <h2 class="section-title">作品<em>WORKS</em></h2>
+      <span class="section-line"></span>
+      <span class="section-ghost" aria-hidden="true">03</span>
+    </div>
+
+    <p class="works-lead" data-reveal>做过的东西都放这儿：MOD 画面、网站、自己在用的工具。</p>
+
+    <div class="works" id="worksGrid"></div>
+  </section>
+
+  <!-- ============ 04 终端 ============ -->
+  <section class="section page" id="terminal">
+    <div class="section-head" data-reveal>
+      <span class="section-no">04</span>
+      <h2 class="section-title">终端<em>TERMINAL</em></h2>
+      <span class="section-line"></span>
+      <span class="section-ghost" aria-hidden="true">04</span>
+    </div>
+
+    <div class="term card" data-reveal>
+      <i class="term-scan" aria-hidden="true"></i>
+      <div class="term-bar">
+        <span class="term-dots"><i></i><i></i><i></i></span>
+        <span class="term-title" id="termTitle">qinhe@core:~</span>
+        <span class="term-hint">输入 help 查看命令</span>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <form class="term-input" id="termForm" autocomplete="off">
+        <span class="term-prompt" id="termPrompt">qinhe@core:~$</span>
+        <input type="text" id="termInput" spellcheck="false" aria-label="终端输入" placeholder="help">
+      </form>
+      <div class="term-chips">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="whoami">whoami</button>
+        <button type="button" data-cmd="hobbies">hobbies</button>
+        <button type="button" data-cmd="social">social</button>
+        <button type="button" data-cmd="play 1">play 1</button>
+        <button type="button" data-cmd="theme violet">theme violet</button>
+        <button type="button" data-cmd="matrix">matrix</button>
+        <button type="button" data-cmd="clear">clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 连接 ============ -->
+  <section class="section page page-last" id="connect">
+    <div class="section-head" data-reveal>
+      <span class="section-no">05</span>
+      <h2 class="section-title">连接<em>CONNECT</em></h2>
+      <span class="section-line"></span>
+      <span class="section-ghost" aria-hidden="true">05</span>
+    </div>
+
+    <p class="connect-lead" data-reveal>在这些地方能找到我。点开就是我的主页。</p>
+
+    <div class="socials" id="socials"></div>
+
+    <!-- ============ 页脚（跟着最后一页走） ============ -->
+    <footer class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-inner">
+        <span class="footer-brand">QINHE</span>
+        <span class="footer-copy" id="footerCopy"></span>
+        <a href="#home" class="footer-top" data-magnetic>TOP ↑</a>
+      </div>
+      <div class="footer-sys" id="footerSys" aria-hidden="true"></div>
+    </footer>
+  </section>
+
+</main>
+
+<!-- ============ 命令面板（Ctrl/⌘ + K） ============ -->
+<div class="cmd" id="cmd" hidden>
+  <div class="cmd-backdrop" data-cmd-close></div>
+  <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cmd-top">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input type="text" id="cmdInput" placeholder="搜索命令、跳转、主题…" spellcheck="false" autocomplete="off" aria-label="搜索命令">
+      <kbd>ESC</kbd>
+    </div>
+    <ol class="cmd-list" id="cmdList" role="listbox"></ol>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 执行</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+      <span class="cmd-count" id="cmdCount"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 网页搜索（/ 或导航栏地球图标） ============ -->
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="网页搜索">
+    <div class="search-top">
+      <div class="search-engines" role="tablist" aria-label="搜索引擎">
+        <button type="button" role="tab" data-engine="baidu" aria-selected="true">百度</button>
+        <button type="button" role="tab" data-engine="bing" aria-selected="false" tabindex="-1">Bing</button>
+        <button type="button" role="tab" data-engine="google" aria-selected="false" tabindex="-1">Google</button>
+      </div>
+      <kbd>ESC</kbd>
+    </div>
+    <form class="search-form" id="searchForm" autocomplete="off">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input type="text" id="searchInput" spellcheck="false" aria-label="搜索关键词" placeholder="用 百度 搜索…">
+      <button class="search-submit" type="submit">搜索</button>
+    </form>
+    <div class="search-foot">
+      <span><kbd>Tab</kbd> 切换引擎</span>
+      <span><kbd>↵</kbd> 搜索</span>
+      <span class="search-engine-url" id="searchEngineUrl">baidu.com</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 图片灯箱（游戏卡里的「天际摄影」） ============ -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="图片查看" hidden>
+  <div class="lb-backdrop" data-lb-close></div>
+  <button class="lb-btn lb-close" type="button" data-lb-close aria-label="关闭（Esc）">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label="上一张（←）">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5L8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="lb-btn lb-next" type="button" data-lb-next aria-label="下一张（→）">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="lb-stage">
+    <img class="lb-img" id="lbImg" alt="">
+    <div class="lb-missing" id="lbMissing" hidden>
+      <span>这张图还没放进来</span>
+      <code id="lbPath"></code>
+    </div>
+    <div class="lb-cap">
+      <span class="lb-count" id="lbCount">01 / 03</span>
+      <span class="lb-text" id="lbText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 快捷键提示条（首次按 ? 或从命令面板打开） -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/pager.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
