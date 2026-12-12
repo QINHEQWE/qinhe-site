@@ -73,7 +73,8 @@
     netease: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 15.5V8.5l5-1v7"/><circle cx="8.8" cy="15.5" r="1.5"/><circle cx="13.8" cy="14.5" r="1.5"/></svg>',
     // NexusMods：折角方形 + N 形笔画
     nexusmods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l3 3v13H7l-3-3z"/><path d="M9 16V8l6 8V8"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'
   };
 
   /* ------------------------------------------------------------
@@ -158,6 +159,7 @@
     // 自我介绍
     var bio = $('#bio');
     if (bio && CFG.profile && CFG.profile.bio) {
+      bio.innerHTML = '';   // index.html 里有一份给爬虫看的静态副本，先清掉再渲染
       CFG.profile.bio.forEach(function (line) {
         var p = el('p');
         p.innerHTML = rich(line);
@@ -168,12 +170,14 @@
     // 标签
     var tags = $('#tags');
     if (tags && CFG.profile && CFG.profile.tags) {
+      tags.innerHTML = '';
       CFG.profile.tags.forEach(function (t) { tags.appendChild(el('span', 'tag', esc(t))); });
     }
 
     // 三大爱好卡片
     var wrap = $('#hobbyGrid');
     if (wrap && CFG.hobbies) {
+      wrap.innerHTML = '';
       CFG.hobbies.forEach(function (h, i) {
         var art = el('article', 'hobby card');
         art.setAttribute('data-accent', h.id);
@@ -239,6 +243,7 @@
     // 社媒
     var soc = $('#socials');
     if (soc && CFG.socials) {
+      soc.innerHTML = '';
       CFG.socials.forEach(function (s, i) {
         var a = el('a', 'social');
         a.href = s.url;
@@ -259,6 +264,51 @@
         soc.appendChild(a);
       });
     }
+  })();
+
+  /* ------------------------------------------------------------
+     3.6 联系入口
+     config.contact.email 留空就整块不渲染——页面上不会出现一个假地址。
+     ------------------------------------------------------------ */
+  (function contact() {
+    var host = $('#contact');
+    if (!host) return;
+    var c = CFG.contact || {};
+    var mail = String(c.email || '').trim();
+    if (!mail) return;
+
+    host.innerHTML =
+      '<div class="social" data-reveal>' +
+        '<span class="social-icon">' + (ICONS.mail || ICONS.link) + '</span>' +
+        '<a class="social-body" href="mailto:' + esc(mail) + '">' +
+          '<span class="social-name">' + esc(c.label || '邮箱') + '</span>' +
+          '<span class="social-handle">' + esc(mail) + '</span>' +
+          '<span class="social-desc">' + esc(c.desc || '') + '</span>' +
+        '</a>' +
+        '<button class="social-copy" type="button" data-copy aria-label="复制邮箱地址">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+            '<rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+            '<path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
+          '</svg>' +
+        '</button>' +
+      '</div>';
+    host.hidden = false;
+
+    var btn = $('[data-copy]', host);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var done = function () { toast('已复制邮箱地址'); };
+      var fail = function () {
+        var ta = el('textarea');
+        ta.value = mail;
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选中'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mail).then(done, fail);
+      else fail();
+    });
   })();
 
   /* ------------------------------------------------------------
@@ -1300,8 +1350,12 @@
       var media = imgs.length
         ? '<figure class="work-media media-' + imgs.length + '">' + imgs.map(function (src, k) {
             var alt = (w.alts && w.alts[k]) || (k === 0 && w.imageAlt) || w.title || '';
-            return '<img src="' + esc(src) + '" alt="' + esc(alt) + '"' +
-              ' loading="lazy" decoding="async" width="2000" height="690">';
+            // 卡片里只显示 600 多像素宽：有缩略图就用缩略图，灯箱仍然走原图
+            var thumb = (w.thumbs && w.thumbs[k]) || src;
+            // 和 CSS 的 aspect-ratio 对齐（作品图统一 2.9:1），避免预留高度和实际渲染差一截
+            var dim = thumb === src ? ' width="2000" height="690"' : ' width="800" height="276"';
+            return '<img src="' + esc(thumb) + '" alt="' + esc(alt) + '"' +
+              ' loading="lazy" decoding="async"' + dim + '>';
           }).join('') + '</figure>'
         : '';
 
@@ -2209,8 +2263,13 @@
       });
     });
 
-    // 开场
+    // 开场：窗口现在能撑满一屏，只印两行字会显得空，补一段系统读数
     print('<span class="ok">' + esc(NAME) + ' SYSTEM</span> · 终端就绪');
+    var boot = ['  ────────────────────────────────'];
+    ((CFG.terminal && CFG.terminal.extra) || []).forEach(function (x) { boot.push('  ' + esc(x)); });
+    boot.push('  命令   : ' + Object.keys(CMD).length + ' 条 · Tab 补全 · ↑↓ 历史');
+    boot.push('  ────────────────────────────────');
+    print(boot.join('\n'));
     print('输入 <span class="acc">help</span> 查看可用命令，<span class="acc">theme</span> 换主题色。\n');
 
     // 彩蛋：矩阵雨
@@ -2401,6 +2460,36 @@
       items.push({ group: '其他', title: '复制本站链接', sub: location.href.replace(/#.*$/, ''), icon: I.copy, kw: 'copy 链接 url share ' + pyOf('复制本站链接'), run: function () { copy(location.href.replace(/#.*$/, ''), '链接'); } });
       items.push({ group: '其他', title: '查看快捷键', sub: '键盘可以干的事', keys: ['?'], icon: I.key, kw: 'shortcut keys 帮助 help ' + pyOf('查看快捷键'), run: function () { showKeys(); } });
 
+      /* 站内内容：一屏一页 + 非当前页 visibility:hidden，Ctrl+F 找不到别的页。
+         这里补一个全站搜索——敲到关键词就跳到对应那一页。 */
+      var cut = function (s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+      var site = [];
+      ((CFG.profile && CFG.profile.bio) || []).forEach(function (line) {
+        var t = String(line).replace(/<[^>]+>/g, '');
+        if (t.length > 6) site.push({ title: cut(t, 22), sub: '档案 · 自我介绍', page: 'profile', target: '#bio', kw: t });
+      });
+      (CFG.hobbies || []).forEach(function (h) {
+        site.push({
+          title: h.title + (h.en ? ' · ' + h.en : ''), sub: '领域 · ' + cut(h.desc, 24),
+          page: 'hobbies', target: '[data-stage="' + h.id + '"]',
+          kw: (h.desc || '') + ' ' + (h.tags || []).join(' ')
+        });
+      });
+      (CFG.works || []).forEach(function (w, i) {
+        var grid = document.getElementById('worksGrid');
+        site.push({
+          title: w.title + (w.en ? ' · ' + w.en : ''), sub: '作品 · ' + cut(w.desc, 24),
+          page: 'works', target: grid ? grid.children[i] : null,
+          kw: (w.desc || '') + ' ' + (w.tags || []).join(' ')
+        });
+      });
+      site.forEach(function (s) {
+        items.push({
+          group: '站内', site: true, title: s.title, sub: s.sub, icon: I.search, kw: s.kw,
+          run: function () { jump(s.page, s.target); }
+        });
+      });
+
       return items;
     }
 
@@ -2420,7 +2509,8 @@
     }
 
     function score(item, q) {
-      if (!q) return 1;
+      if (!q) return item.site ? 0 : 1;      // 站内内容只在敲了字之后出现，否则默认列表会被淹没
+      if (item.site && q.length < 2) return 0;  // 整段长文本，单字会刷屏
       var title = item.title.toLowerCase();
       var hay = (title + ' ' + (item.sub || '') + ' ' + (item.kw || '')).toLowerCase();
       if (title.indexOf(q) === 0) return 100;

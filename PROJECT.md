@@ -1,6 +1,6 @@
 # QINHE 个人网站 · 项目交接文档
 
-> 最后更新：2026-12-12
+> 最后更新：2026-12-13
 > 项目根目录：`D:/AI/Work Buddy/个人网站`
 > 用途：换到另一个开发环境（如 minimax code）时，不依赖历史对话即可接手。
 
@@ -34,13 +34,15 @@
 
 | 文件 | 行数 | 职责 |
 |---|---:|---|
-| `index.html` | 408 | 页面结构、无脚本兜底、背景层、导航、Hero 搜索条、分页容器 `#pager` 与 6 个 `.page`、作品骨架、命令面板 / 搜索面板 / 灯箱 DOM |
-| `css/style.css` | 1993 | 全部样式，按编号段落组织（变量→基础→背景→…→分页容器 6.5→作品 6.6→响应式→降级） |
-| `js/config.js` | 254 | **所有内容**：身份、bio、标签、爱好（含单曲卡、图集）、作品 `works`、曲目、社媒、页脚 |
-| `js/pager.js` | 354 | 分页器：一屏一页、键盘/触屏/链接/前进后退、进度条（翻页带过渡）、刻度条、窄屏翻页胶囊；滚轮只管页内滚动 |
-| `js/main.js` | 2902 | 全部逻辑，按编号段落组织（工具→主题→开机→渲染→作品列表→播放器→…→图片灯箱→页脚读数） |
+| `index.html` | 472 | 页面结构、无脚本兜底、背景层、导航、Hero 搜索条、分页容器 `#pager` 与 6 个 `.page`、作品骨架、命令面板 / 搜索面板 / 灯箱 DOM；**五个内容容器里各有一份静态副本**（见 3.7） |
+| `css/style.css` | 2136 | 全部样式，按编号段落组织（变量→基础→背景→…→分页容器 6.5→作品 6.6→响应式→降级→**16 联系入口 / 页底下一章 / 大屏放大**） |
+| `js/config.js` | 267 | **所有内容**：身份、bio、标签、爱好（含单曲卡、图集）、作品 `works`、曲目、`contact`、社媒、页脚 |
+| `js/pager.js` | 381 | 分页器：一屏一页、键盘/触屏/链接/前进后退、进度条（翻页带过渡）、刻度条、窄屏翻页胶囊；滚轮只管页内滚动 |
+| `js/main.js` | 3099 | 全部逻辑，按编号段落组织（工具→主题→开机→渲染→联系入口→播放器→终端→命令面板（含站内搜索）→图片灯箱→页脚读数） |
+| `assets/fonts/` | — | `space-grotesk-latin.woff2`（22KB，拉丁显示字体）+ `noto-serif-sc-subset.woff2`（13.5KB，中文标题子集，见 3.7） |
+| `images/skyrim/thumb/` | — | 2 张 800px 缩略图（`scenery-02/04`），给作品封面卡用；灯箱仍读 `images/skyrim/` 里的 2000px 原图 |
 | `audio/` | — | 6 首曲目（约 57 MB）+ `covers/` 6 张封面 |
-| `images/skyrim/` | — | 灯箱用的天际截图 8 张（`scenery-01..04` / `character-01..04`，2000×828 JPEG）+ 作品封面 `works-character.jpg`，前 8 张的文件名要和 `config.hobbies[].galleries[].images` 里一致 |
+| `images/skyrim/` | — | 灯箱用的天际截图 8 张（`scenery-01..04` / `character-01..04`，2000×828 JPEG），文件名要和 `config.hobbies[].galleries[].images` 里一致 |
 
 **改内容只改 `js/config.js`**，HTML / CSS / JS 都不用动。结构：
 
@@ -157,6 +159,45 @@ window.QH_PAGER = {
 - **刻度条**：`#rail` 由 pager 从 `[data-nav]` 重新生成（main.js 里原来那份已删除），只负责"现在是第几页"。
 - 新增一页 = `index.html` 里加一个 `<section class="section page" id="xxx">` + 导航里加一条 `data-nav` + 需要的话在 `js/config.js` 里配内容。
   **不用改 pager.js**：页数、进度条、胶囊、快捷键 `1-5` 都会自动跟上（命令行面板里的区块列表在 main.js 的 `sections` 数组，记得同步）。
+
+### 3.7 静态副本 + 子集字体（第十四轮新增，两条要维护的约定）
+
+**(a) `index.html` 里有一份"给爬虫看的"静态内容副本**
+
+百度对 JS 渲染支持很弱，而站点的正文、作品、社媒全部由 `js/config.js` 渲染进空 div。
+所以 `#bio / #tags / #hobbyGrid / #worksGrid / #socials` 五个容器在 HTML 里各存了一份**静态副本**，
+包在 `<!--STATIC:xxx-->…<!--/STATIC:xxx-->` 之间。内容真源仍然是 `config.js`，
+JS 的 `render()` 现在会先 `innerHTML = ''` 再渲染，所以浏览器里看到的永远是 JS 渲染的那份。
+
+改了 `config.js` 的文案之后要同步静态副本：
+
+```bash
+cd ".qh-tools"
+node dump-static.mjs     # 用 Playwright 打开站点，把渲染后的 DOM 抓下来
+node apply-static.mjs    # 写回 index.html 的五个插槽
+```
+
+**(b) 中文标题字体是子集，改了标题文案要重新生成子集**
+
+`assets/fonts/noto-serif-sc-subset.woff2` 是思源宋体（Noto Serif SC，可变字重 200–900）的子集，
+只含 5 个章节标题 + `config.roles` 里用到的字，13.5KB。拉丁字符**不在**子集里，会自动回落到 `--font-display`。
+
+子集里含 `roles` 里出现过的拉丁字母（目前只有 "AI" 的 A、I 和空格），
+其它没收录的字符会回落到 `--font-display`（不会出豆腐块，但字形气质会变）。
+
+改了章节标题或 `roles` 的文案之后：
+
+```bash
+cd ".qh-tools"
+node build-assets.mjs    # 重新生成字体子集 + images/skyrim/thumb/ 缩略图
+```
+
+**字体的预加载是按协议条件注入的**（`index.html` head 里的小脚本）：
+`file://` 下 `rel="preload"` 必然被 CORS 拦掉、控制台报红，但 `@font-face` 本身在 `file://` 下是能正常加载的，
+所以只在 http(s) 下注入 preload 链接。这样两种打开方式都：渲染一致 + 控制台干净 + HTTP 下不闪字体。
+
+生成脚本放在仓库内的 `.qh-tools/`（点号目录不会被 Netlify 发布），用法见 `.qh-tools/README.md`；
+不会上线。依赖：`subset-font`（字体子集）、`sharp`（缩略图）、`playwright-core`（截图/抓 DOM）。
 
 ---
 
@@ -403,7 +444,7 @@ window.QH_PAGER = {
     想保留"出处"的暖金语义，但默认主题下看起来像没生效，最终改绑主色。
   - 页脚文案改成 `© 2026 QINHE · AI 协作 · 无框架 · 无依赖`，和档案页 bio、作品卡的 `AI 协作` 口径一致。
 
-> 注：§2 / §3 里关于视觉细节（间距、配色权重、区块序号样式）的描述以本节为准；结构与功能（分页、作品卡、灯箱、播放器）仍按前文。
+> 注：`2 / `3 里关于视觉细节（间距、配色权重、区块序号样式）的描述以本节为准；结构与功能（分页、作品卡、灯箱、播放器）仍按前文。
 
 ### 4.15 外部评审落地（第十三轮）
 
@@ -428,6 +469,48 @@ window.QH_PAGER = {
 - 作品图 `width="2000" height="829"`（2.41:1）与 CSS 的 `aspect-ratio:2.9/1` 对不上，改成 `2000×690`，避免预留高度算错引起跳动。
 
 > 资源版本号本轮升到 `?v=20261213d`；改 CSS/JS 后记得同步升，手机缓存很顽固。
+
+### 4.16 第十四轮：排版 / 字体 / SEO / 站内搜索
+
+**中文字体**：新增自托管思源宋体子集，`--font-serif` 给 `.section-title`（900）和 `.hero-role`（700）。
+中文标题从雅黑换成粗宋，和拉丁标题（Space Grotesk）+ 等宽标注形成"宋 / 黑 / 楷"三层对比。
+子集只有 13.5KB，零外部依赖。
+
+**高窗口不再空**：先量了 1440×1220 下各页的留白（`measure.mjs`），发现真正的空洞不在作品页和档案页，
+而在**终端页**（下方 441px）和**连接页**（社交卡与页脚之间约 300px）。于是：
+- `#terminal.page` 改成 flex 列，`.term` 用 `flex:1 1 auto; max-height:700px` 吃掉剩余高度，
+  `.term-body` 去掉 `max-height` 改成 `flex:1`；终端开机输出补了一段系统读数，窗口不再空荡。
+- `.socials` 加 `margin-block:auto`，`#connect .footer` 去掉 `margin-top:auto`：社交卡在标题和页脚之间垂直居中。
+- 新增 `@media (min-width:1700px) and (min-height:1000px)`：2K/4K 屏上字号和容器整体放大一档，
+  1440×900 的设计基准观感完全不变。
+
+**首屏减法**：主按钮从实心近白改成主题色描边 + 淡填充（原来它是首屏最亮的元素，压过大标题）；
+搜索条从卡片材质收成一条 1px 线的工具条；搜索按钮改成中性描边。
+首屏现在只有一个视觉重心——大标题。
+
+**首屏取景器（已撤回）**：第十四轮曾把轨道装置中间的 Q 换成天际截图轮播，
+但用户反馈"太丑"，**已整体撤回**：`#heroShot` 元素、`.hero-shot*` 样式、`config.heroShots`、
+`main.js` 的 7.5 段模块全部删除，轨道装置回到纯装饰的六边形 + Q（`.hero-orbit` 的 `aria-hidden` 也恢复了）。
+`QH_LIGHTBOX.open` 的第三个参数 `start` 同样撤回，灯箱接口仍是 `open(id, trigger)`。
+
+**SEO**：五个内容容器加静态副本（见 3.7）+ JSON-LD `Person`。canonical / og:url 仍指向
+`luminous-trifle-477bd2.netlify.app`，换域名时要一起改。
+
+**站内搜索**：命令面板新增"站内"分组，搜 bio / 爱好 / 作品正文，命中直接跳页。
+解决的问题是：一屏一页 + 非当前页 `visibility:hidden` → 浏览器 Ctrl+F 找不到别的页。
+无查询时不显示该组（默认列表仍然干净），少于 2 个字也不匹配（长文本会刷屏）。
+
+**滚轮反馈 + 首页 SCROLL + 每页"下一章"（已撤回）**：第十四轮曾加过滚轮到底的顶一下动画、
+首页底部的 `SCROLL` 提示条、每页末尾的"下一章"入口（`.page-next`），用户觉得多余，
+**已全部删除**：`main.js` 的 7.6 段 `wheelNudge` 模块、`index.html` 的 `.scroll-hint`、
+`pager.js` 的 `buildNextHints()`、对应的 CSS 全部清掉。
+翻页入口现在只剩：顶部导航、右侧刻度条（桌面）、右下角胶囊（手机）、`PageUp/PageDown`、触屏上下滑。
+
+**联系入口**：`config.contact.email` 非空时，连接页多一行邮箱（点开写信 + 一键复制）。
+**当前留空，所以页面上不显示**——需要填一个真实邮箱才会出现。
+
+**文案修正**：作品 01 的描述重写（原来断句和空格都乱）；作品 03 的 meta 从"WEB · 维护中"改成"WEB · 你在这里"；
+音乐三条外链 label 从三个一模一样的"音乐站"改成域名主干。
 
 ---
 
@@ -515,6 +598,25 @@ linear-gradient(160deg,rgba(16,22,36,.72),rgba(7,10,18,.8)) padding-box
 - 拼音首字母搜索靠 `PY` 映射表（`zt` → 主题、`bf` → 播放），新增中文命令时要顺手补映射。
 - **新增浮层时先看层级**：自定义光标是 `z-index:120`，必须压在所有浮层之上，否则一打开面板指针就"掉到画面后面"。
   现有层级：内容 2 / 刻度导航 35 / 导航 40 / 滚动进度 50 / 矩阵雨 55 / 窄屏翻页胶囊 60 / 命令面板·搜索面板 90 / toast 95 / 开机层 100 / 光标 120。
+
+### 5.5 第十四轮新踩的坑
+
+- **全宽块级元素会挡住右边的可点区域**：`.hero-role` 作为 `<p>` 原本铺满整个 `.hero-body`（1180px），
+  会盖住右侧轨道装置所在的位置。现在加了 `width:fit-content`（`.hero-orbit` 是 `pointer-events:none` 的装饰层，
+  本来就点不到，但保持这条能避免以后再放交互元素时被挡）。**加任何绝对定位的交互元素前，
+  先看它左边有没有全宽块级兄弟。**
+- **静态副本会让内容渲染两遍**：`render()` 之前是纯 append，加了 HTML 里的静态副本后
+  必须先 `innerHTML = ''`，否则同一段 bio 会出现两次。
+- **`file://` 下 `rel="preload"` 的字体一定会被 CORS 拦掉**：控制台报
+  "Access to font at 'file://…' from origin 'null' has been blocked by CORS policy"，但
+  **`@font-face` 本身在 file:// 下是能正常加载的**（实测：file:// 与 http:// 下标题字形像素差 0.08%，与雅黑差 11.76%）。
+  所以别被那条报错骗了以为字体没加载，也别为了消错去 base64 内联（内联多付 36% 体积、还失去 preload）。
+  正确做法：**preload 按协议条件注入**，见 3.7(b)。
+  另外 `document.fonts.check()` 在字体加载失败时仍然返回 true，别信它——要看渲染像素才知道字体到底有没有生效。
+  还有一点：中文字形是全角，**画布宽度量不出字体差异**，只能比像素。
+- **作品卡的图有 3 倍冗余**：卡片里只显示 600 多像素宽，却加载 2000px 原图（201KB/张）。
+  现在卡片用 `images/skyrim/thumb/` 的 800px 缩略图，灯箱仍用原图——
+  `config.works[].thumbs` 是可选的，缺了就退回原图。
 
 ---
 
@@ -605,7 +707,10 @@ page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 
 ## 7. 下一步建议
 
-按性价比排序：
+按性价比排序（第十四轮之后的状态）：
+
+0. **两件要你决定的事**：① `config.contact.email` 填一个真实邮箱，连接页才会出现联系入口；
+   ② 换自定义域名时，`index.html` 里的 canonical / og:url / twitter:image / JSON-LD 的 url 要一起改。
 
 1. **浅色主题** —— 现在 4 个主题都是深色调。加一个 light 主题需要把 `--bg` / `--ink` / `--line` 等基础变量也纳入 `data-theme` 分支，卡片深色基底要跟着变，工作量中等但视觉冲击大。
 2. **领域区块做成技能树 / 时间轴** —— 现在三张横排卡片信息密度低，改成纵向时间轴或节点图会更有叙事感。
@@ -614,6 +719,9 @@ page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 5. **作品页继续加卡片** —— 结构已经就位（见 4.11），下一步是把「我的天际」配上更多对比图（前后/材质特写）、"声音实验室"接播放器，卡片里加缩略图。
 
 > 音频懒加载已经做了（`preload="none"` + `ensureSrc()`），不用再排。
+>
+> 第十四轮新增的可选项：把音频压到 192kbps（现在 6 首约 300kbps、合计 57MB；本机没有 ffmpeg，没做）、
+> 站内搜索再扩到曲目和灯箱说明、给作品 02/03/04 也配缩略图。
 
 ---
 
@@ -627,7 +735,21 @@ python -m http.server 8080
 
 # 语法检查
 node --check js/pager.js && node --check js/main.js && node --check js/config.js
+
+# 改完内容后同步静态副本 + 字体子集（见 3.7）
+cd ".qh-tools"
+node build-assets.mjs      # 字体子集 + images/skyrim/thumb/ 缩略图
+node dump-static.mjs && node apply-static.mjs   # index.html 的五份静态副本
+
+# 本机没装 python，用 node 起服务（想看真实频谱时用 HTTP，双击打开则用模拟频谱）
+node serve.mjs             # http://127.0.0.1:8788
+node shot.mjs shots 1440 1220 1440x1220           # 截图
+node measure.mjs 1440 1220                        # 量各页留白
+node check-new.mjs                                # 取景器 / 站内搜索 / 滚轮反馈 交互自测
 ```
+
+> 工具目录 `.qh-tools`（`serve.mjs` / `shot.mjs` / `measure.mjs` / `check-new.mjs` /
+> `build-assets.mjs` / `dump-static.mjs` / `apply-static.mjs`）不在发布目录里，不会上线。
 
 **关键文件快速定位**：
 
@@ -645,6 +767,9 @@ node --check js/pager.js && node --check js/main.js && node --check js/config.js
 | 网页搜索（引擎 / 键位 / 最近搜索） | `js/main.js` → 第 19 段 `webSearch()`；DOM 在 `index.html` 的 `#heroSearch`（首屏条）和 `#search`（浮层） |
 | 快捷键 | `js/main.js` → `commandPalette()` 末尾的全局 keydown + `webSearch()` 里的 `/` |
 | 主题色 | `css/style.css` 顶部 `:root` 与 `html[data-theme=...]` |
+| 中文标题字体 | `assets/fonts/noto-serif-sc-subset.woff2`（子集，重生成见 3.7） |
+| 联系入口 | `js/config.js` → `contact.email`（留空则不渲染） |
+| 静态副本 / 子集重生成 | `.qh-tools/`（见 3.7） |
 | 三级文字色 | `css/style.css` → `:root` 的 `--ink` / `--ink-dim` / `--ink-faint` |
 | 卡片材质与四角刻度 | `css/style.css` → `.card` / `.card:not(.term)::after` / `.card.hobby::after` |
 | 右侧刻度导航、页脚读数 | 刻度条在 `js/pager.js` 的 `buildRail()`；页脚读数在 `js/main.js` 的 `instruments()` |

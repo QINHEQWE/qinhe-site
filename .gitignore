@@ -15,3 +15,7 @@ desktop.ini
 # 本地临时
 .DS_Store
 *.tmp
+
+# 生成脚本的依赖与产物（.qh-tools 本身要入库）
+.qh-tools/node_modules/
+.qh-tools/static-dump.json

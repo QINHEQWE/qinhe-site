@@ -101,9 +101,9 @@ window.SITE_CONFIG = {
       },
       // 卡片底部的外链按钮（支持多个）；label / url / hint 都可以改
       links: [
-        { label: '音乐站', hint: 'music.gdstudio.xyz', url: 'https://music.gdstudio.xyz/' },
-        { label: '音乐站', hint: 'so.liumingye.cn', url: 'https://so.liumingye.cn/#/' },
-        { label: '音乐站', hint: 'gequbao.com', url: 'https://www.gequbao.com/' }
+        { label: 'gdstudio 音乐站', hint: 'music.gdstudio.xyz', url: 'https://music.gdstudio.xyz/' },
+        { label: 'liumingye 音乐站', hint: 'so.liumingye.cn', url: 'https://so.liumingye.cn/#/' },
+        { label: 'gequbao 音乐站', hint: 'gequbao.com', url: 'https://www.gequbao.com/' }
       ]
     }
   ],
@@ -119,11 +119,13 @@ window.SITE_CONFIG = {
       no: '01',
       title: '我的天际',
       en: 'MY SKYRIM',
-      desc: '基本都是白菜CS预设效果。还有我最近纯AI 0手工SKSEMOD打包下载，虽然纯AI但是真有用！',
+      desc: '画面整合：底子是 Community Shaders 的白菜预设，光照、材质、天气各调过一轮。附带一个纯 AI 打包的 SKSE 插件合集，零手工，装上就能用。',
       tags: ['!Community Shaders', '材质', '光影', 'SKSE'],
       meta: 'MOD · 合集',
       images: ['images/skyrim/scenery-04.jpg', 'images/skyrim/scenery-02.jpg'],
       alts: ['天际 · 冬堡学院图书馆内景，暖色烛光', '天际 · 雪原日落，远处冰海与两个旅人'],
+      // 卡片里只显示 600 多像素宽，用 800px 缩略图；灯箱走 hobbies[].galleries 的原图
+      thumbs: ['images/skyrim/thumb/scenery-04.jpg', 'images/skyrim/thumb/scenery-02.jpg'],
       dl: {
         label: '下载 MOD 合集',
         url: 'https://wwbsg.lanzouq.com/iRypN4jg6ndc',
@@ -147,7 +149,7 @@ window.SITE_CONFIG = {
       en: 'THIS SITE',
       desc: '这个站点是 DeepSeek 和 MiniMax 一起搭的。',
       tags: ['*AI 协作', '原生 JS', 'Canvas', 'WebAudio'],
-      meta: 'WEB · 维护中',
+      meta: 'WEB · 你在这里',
       link: { label: '你现在就在这儿', url: '#home' }
     },
     {
@@ -249,6 +251,15 @@ window.SITE_CONFIG = {
       '爱好   : 游戏 / AI / 音乐',
       'motto  : 保持好奇，保持在线'
     ]
+  },
+
+  /* ---------- 联系入口 ----------
+     填上邮箱后，连接页会多一行：点开直接写信，右边按钮一键复制地址。
+     留空则整块不渲染——页面上不会出现一个假地址。 */
+  contact: {
+    email: '',
+    label: '邮箱',
+    desc: '点开直接写信'
   },
 
   /* ---------- 页面底部 ---------- */
