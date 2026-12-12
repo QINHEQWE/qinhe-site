@@ -209,13 +209,13 @@ window.SITE_CONFIG = {
         cover: 'audio/covers/2738035652.jpg'
       },
       {
-        title: 'One Last Kiss',
-        en: 'ONE LAST KISS',
-        artist: '宇多田ヒカル',
-        album: 'One Last Kiss · 2021',
-        src: 'audio/one-last-kiss.mp3',
+        title: 'Outside the Mountain',
+        en: 'OUTSIDE THE MOUNTAIN',
+        artist: '鸣潮先约电台 / xBay / GONG',
+        album: '先约电台 EP3.6',
+        src: 'audio/outside-the-mountain.mp3',
         duration: 253,
-        cover: 'audio/covers/1824020871.jpg'
+        cover: 'audio/covers/outside-the-mountain.jpg'
       },
       {
         title: '初听',
