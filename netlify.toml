@@ -1,0 +1,21 @@
+# Netlify 配置：纯静态站，没有构建步骤，发布根目录
+[build]
+  publish = "."
+  command = ""
+
+# 图片/音频体积大、内容稳定，长缓存；HTML/CSS/JS 保持默认（每次校验）
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
