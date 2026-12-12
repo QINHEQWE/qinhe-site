@@ -417,6 +417,12 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC || !tracks.length) return false;
       if (location.protocol === 'file:') return false;
+      /* 手机上不接 Web Audio：iOS/Android 的音频上下文会被来电、锁屏、系统音频焦点
+         打断，一旦 createMediaElementSource 之后再挂起，<audio> 就变成哑的。
+         手机上直接让 <audio> 原生出声，频谱退回模拟柱（观感差别很小）。 */
+      var ua = navigator.userAgent || '';
+      var touchy = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+      if (touchy && /iPhone|iPad|iPod|Android|Mobile/i.test(ua)) return false;
       try {
         return tracks.every(function (t) {
           return !t.src || new URL(t.src, location.href).origin === location.origin;
@@ -669,7 +675,10 @@
       if (actx && actx.state === 'suspended') actx.resume();
       document.dispatchEvent(new CustomEvent('qh:player-play'));
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { setPlayIcon(false); });
+      if (p && p.catch) p.catch(function () {
+        setPlayIcon(false);
+        if (typeof toast === 'function') toast('浏览器拦下了这次播放，再点一下播放键试试');
+      });
     }
 
     function pause() { if (audio) audio.pause(); }
@@ -896,6 +905,7 @@
           audio.currentTime = Math.max(0, Math.min(d, d * p));
           updateProgress();
         },
+        hasAnalyser: function () { return !!analyser; },
         info: function () {
           return {
             playing: isPlaying, index: curIdx, total: tracks.length,
