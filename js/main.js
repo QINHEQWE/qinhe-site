@@ -2560,6 +2560,19 @@
           '<span>TRACKS <b>' + (tracks < 10 ? '0' : '') + tracks + '</b></span>' +
           '<span>LOAD <b>' + (performance.now() / 1000).toFixed(2) + 's</b></span>';
       };
+      /* UPDATED：取页面自身的 Last-Modified（Netlify 每次部署都会更新），
+         本地 file:// 打开时拿不到就退回构建日期 */
+      var updEl = $('#footerUpdated');
+      if (updEl) {
+        var mod = new Date(document.lastModified);
+        var ok = !isNaN(mod.getTime()) && mod.getFullYear() > 2000;
+        var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        updEl.textContent = ok
+          ? mod.getFullYear() + '.' + pad2(mod.getMonth() + 1) + '.' + pad2(mod.getDate())
+          : '2026.12.12';
+        updEl.title = ok ? '最后部署 ' + mod.toLocaleString() : '';
+      }
+
       /* NOW PLAYING：播放器或单曲卡开始放歌时，页脚这格跟着换成曲名 */
       var nowEl = $('#footerNow');
       var setNow = function (title) {

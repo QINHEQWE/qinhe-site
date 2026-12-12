@@ -233,7 +233,7 @@ window.QH_PAGER = {
 - 右侧刻度导航 `#rail`：JS 从 `[data-nav]` 生成，改导航不用维护第二份；不在首页时淡入，≥1200px 才显示，≥1400px 才显示当前段序号，手机上换成右下角的 `03 / 06` 翻页胶囊
 - 命令面板加「曲目」分组：敲歌名直接播（走 `QH_PLAYER.playIndex`）
 - 页脚读数 `#footerSys`：视口 / 主题 / 曲目数 / 加载耗时，全部真实数据
-- 页脚上半 `.footer-about`：左边一句站点自述，右边三格状态（`NOW PLAYING` 跟播放器/单曲卡联动、`RECENT`、`UPDATED`）
+- 页脚上半 `.footer-about`：左边一句站点自述（等宽小字、低对比）+ 一行快捷键提示，右边三格状态（`NOW PLAYING` 跟播放器/单曲卡联动、`RECENT`、`UPDATED` 取 `document.lastModified`，即最近一次部署日期）
 - 社媒奇数个条目时，最后一个独占整行
 
 ### 4.6 单曲卡 + 网页搜索（第五轮）
@@ -350,6 +350,8 @@ window.QH_PAGER = {
 - 滚动视差改成读当前页的 `scrollTop`（`window.scrollY` 恒为 0，见 3.6 的坑）
 
 ### 4.11 作品页（第十轮新增）
+
+> 坑：`.section > *` 把子元素统一成 `width:min(1180px,100%); margin-inline:auto`，而 `.works-lead` 曾用 `margin-inline:0 auto` 覆盖，导致宽屏下引言孤零零贴在视口左边缘。现在改成 `max-width:none; margin-inline:auto`，三者的左边缘一条线。
 
 - 新的一页 `#works`，插在「领域」和「终端」之间，后面区块序号顺延成 04 / 05
 - 内容全在 `js/config.js` 的 `works` 数组：`no / title / en / desc / tags / meta / link{label,url}`，可选 `images[]` / `alts[]` / `dl{}`、`tags` 里以 `*` 开头的是重点标签（渲染成高亮胶囊）、以 `!` 开头的是出处标签（社区预设/出处感，颜色直接取主题主色 `--c1`，切主题就换色）

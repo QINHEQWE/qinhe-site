@@ -493,7 +493,8 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   max-width:60ch; margin-bottom:clamp(24px,4vh,38px);
   font-size:14.5px; line-height:1.8; color:var(--ink-dim);
 }
-.section .works-lead{ margin-inline:0 auto; }
+/* 引言要和卡片左边缘对齐：容器宽度铺满 1180，文字仍从左边开始 */
+.section .works-lead{ max-width:none; margin-inline:auto; }
 .works{
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   gap:clamp(12px,1.6vw,20px);
@@ -1891,9 +1892,15 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
   display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 48px; align-items:start;
 }
 .footer-pitch{
-  margin:0; max-width:44ch;
-  font-family:var(--font-body); font-size:13.5px; line-height:1.9; color:var(--ink-faint);
+  margin:0; max-width:30em;
+  font-family:var(--font-mono); font-size:11.5px; line-height:1.95; letter-spacing:.04em;
+  color:var(--ink-faint); opacity:.72;
 }
+.footer-keys{
+  margin:10px 0 0; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.14em;
+  color:var(--ink-faint); opacity:.66;
+}
+.footer-keys b{ font-weight:500; color:var(--ink-dim); }
 .footer-now{
   margin:0; display:flex; gap:30px; flex-wrap:wrap;
   font-family:var(--font-mono);
