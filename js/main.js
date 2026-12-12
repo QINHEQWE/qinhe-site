@@ -391,8 +391,9 @@
     var actx = null, analyser = null, freq = null;
     var bars = [];                 // 频谱柱的平滑高度（0~1）
     var shuffle = false;
-    var lastVol = 0.8;
-    var vol = 0.8;
+    var DEFAULT_VOL = 0.25;        // 默认音量 25%，够听又不炸耳
+    var lastVol = DEFAULT_VOL;
+    var vol = DEFAULT_VOL;
     var loadedIdx = -1;            // <audio> 当前真正挂着的是哪一首（-1 = 还没挂）
 
     /* 真正的懒加载入口：只有这一刻才把 src 交给 <audio>。
@@ -424,10 +425,15 @@
     })();
     try {
       var savedVol = parseFloat(localStorage.getItem('qh_vol'));
+      /* 老版本默认是 80%：没手动改过的人跟着新版一起落到 25%，改过的保留原值 */
+      if (parseFloat(localStorage.getItem('qh_vol_v2')) !== 1) {
+        if (!isNaN(savedVol) && Math.abs(savedVol - 0.8) < 0.001) savedVol = DEFAULT_VOL;
+        localStorage.setItem('qh_vol_v2', '1');
+      }
       if (!isNaN(savedVol)) vol = Math.max(0, Math.min(1, savedVol));
       shuffle = localStorage.getItem('qh_shuffle') === '1';
     } catch (e) { /* ignore */ }
-    lastVol = vol || 0.8;
+    lastVol = vol || DEFAULT_VOL;
     if (audio) audio.volume = vol;
 
     if (artEl) {
@@ -761,7 +767,7 @@
       }
 
       muteBtn.addEventListener('click', function () {
-        if (vol > 0) setVol(0); else setVol(lastVol || 0.8);
+        if (vol > 0) setVol(0); else setVol(lastVol || DEFAULT_VOL);
       });
 
       $$('.track-row', panel).forEach(function (row) {
@@ -882,7 +888,7 @@
           else setTrack(curIdx - 1, true);
         },
         playIndex: function (i) { setTrack(i, true); },
-        mute: function () { if (vol > 0) setVol(0); else setVol(lastVol || 0.8); },
+        mute: function () { if (vol > 0) setVol(0); else setVol(lastVol || DEFAULT_VOL); },
         setVolume: function (v) { setVol(v); },
         seekTo: function (p) {
           var d = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
@@ -1775,9 +1781,16 @@
 
     /* 自己的音量：和下方播放器分开，存在 qh_card_vol */
     var CARD_VOL_KEY = 'qh_card_vol';
-    var cardVol = 0.7;
+    var CARD_VOL_KEY_V2 = 'qh_card_vol_v2';
+    var CARD_DEFAULT_VOL = 0.25;   // 和下方播放器统一：默认 25%
+    var cardVol = CARD_DEFAULT_VOL;
     try {
       var cv0 = parseFloat(localStorage.getItem(CARD_VOL_KEY));
+      /* 老版本默认 70%：没改过的跟着新版落到 25% */
+      if (parseFloat(localStorage.getItem(CARD_VOL_KEY_V2)) !== 1) {
+        if (!isNaN(cv0) && Math.abs(cv0 - 0.7) < 0.001) cv0 = CARD_DEFAULT_VOL;
+        localStorage.setItem(CARD_VOL_KEY_V2, '1');
+      }
       if (!isNaN(cv0)) cardVol = Math.max(0, Math.min(1, cv0));
     } catch (e) { /* ignore */ }
 
@@ -2547,6 +2560,22 @@
           '<span>TRACKS <b>' + (tracks < 10 ? '0' : '') + tracks + '</b></span>' +
           '<span>LOAD <b>' + (performance.now() / 1000).toFixed(2) + 's</b></span>';
       };
+      /* NOW PLAYING：播放器或单曲卡开始放歌时，页脚这格跟着换成曲名 */
+      var nowEl = $('#footerNow');
+      var setNow = function (title) {
+        if (!nowEl) return;
+        nowEl.textContent = title || 'IDLE';
+        nowEl.title = title || '';
+      };
+      document.addEventListener('qh:player-state', function (e) {
+        var d = e.detail || {};
+        setNow(d.playing ? (d.title || '正在播放') : 'IDLE');
+      });
+      document.addEventListener('qh:ambient-play', function () {
+        var t = document.querySelector('.music-title');
+        setNow(t ? t.textContent.replace(/\s+/g, ' ').trim() : '正在播放');
+      });
+
       var timer = 0;
       window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(paint, 200); });
       document.addEventListener('qh:theme', paint);

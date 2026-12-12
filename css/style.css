@@ -1884,6 +1884,31 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 /* ---------------- 13. 页脚 ---------------- */
 .footer{ padding:0 clamp(16px,4vw,48px) 40px; }
 .footer-line{ height:1px; background:linear-gradient(90deg,transparent,var(--line-strong),transparent); }
+
+/* 页脚上半：一句自述 + 三格状态。自述用人话，状态用等宽小字，和整站的「系统读数」气质对齐。 */
+.footer-about{
+  width:min(1180px,100%); margin:26px auto 0;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 48px; align-items:start;
+}
+.footer-pitch{
+  margin:0; max-width:44ch;
+  font-family:var(--font-body); font-size:13.5px; line-height:1.9; color:var(--ink-faint);
+}
+.footer-now{
+  margin:0; display:flex; gap:30px; flex-wrap:wrap;
+  font-family:var(--font-mono);
+}
+.footer-now dt{
+  font-size:9.5px; letter-spacing:.18em; color:var(--ink-faint); opacity:.7; margin-bottom:7px;
+}
+.footer-now dd{
+  margin:0; font-size:12px; letter-spacing:.06em; color:var(--ink-dim);
+  max-width:24ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+@media (max-width:820px){
+  .footer-about{ grid-template-columns:1fr; gap:16px; }
+  .footer-now{ gap:22px; }
+}
 .footer-inner{
   width:min(1180px,100%); margin:26px auto 0;
   display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
