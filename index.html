@@ -60,10 +60,10 @@
   });
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261213k">
+<link rel="stylesheet" href="css/style.css?v=20261213l">
 
 <!-- 内容配置：改内容只改 js/config.js -->
-<script src="js/config.js?v=20261213k"></script>
+<script src="js/config.js?v=20261213l"></script>
 </head>
 <body>
 
@@ -163,9 +163,21 @@
   <!-- ============ 首页 Hero ============ -->
   <section class="hero page" id="home">
     <div class="hero-body">
-      <div class="hero-kicker">
-        <i class="kicker-line"></i>
-        <span>QINHE.SYS · 游戏 / AI / 音乐</span>
+      <div class="hero-live">
+        <div class="hero-kicker">
+          <i class="kicker-line"></i>
+          <span>QINHE.SYS · 游戏 / AI / 音乐</span>
+        </div>
+
+        <!-- 实时天气：数据来自 open-meteo.com（免费、无需 key、支持跨域）
+             城市与坐标在 js/config.js 的 weather 里改；拿不到数据时整块保持隐藏 -->
+        <div class="hero-weather" id="heroWeather" aria-live="polite" hidden>
+          <span class="hw-dot" aria-hidden="true"></span>
+          <svg class="hw-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span class="hw-city"></span>
+          <b class="hw-temp"></b>
+          <span class="hw-cond"></span>
+        </div>
       </div>
 
       <h1 class="hero-title" id="heroTitle" aria-label="QINHE">
@@ -470,7 +482,7 @@
 <!-- 快捷键提示条（首次按 ? 或从命令面板打开） -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/pager.js?v=20261213k"></script>
-<script src="js/main.js?v=20261213k"></script>
+<script src="js/pager.js?v=20261213l"></script>
+<script src="js/main.js?v=20261213l"></script>
 </body>
 </html>

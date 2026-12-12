@@ -283,6 +283,18 @@ window.SITE_CONFIG = {
     websiteId: ''
   },
 
+  /* ---------- 首屏实时天气 ----------
+     数据源 open-meteo（免费、无 key、支持跨域、不需要注册）。
+     换城市：把 city / lat / lon 改成你的位置即可（经纬度精确到小数点后 3 位就够）。
+     查坐标：https://www.open-meteo.com/en/docs 页面顶部有 geocoding 搜索。
+     enabled:false 可以整体关掉，首屏不会留空位。 */
+  weather: {
+    enabled: true,
+    city: '上海',
+    lat: 31.2304,
+    lon: 121.4737
+  },
+
   /* ---------- 页面底部 ---------- */
   footer: '© 2026 QINHE · AI 协作 · 无框架 · 无依赖'
 };

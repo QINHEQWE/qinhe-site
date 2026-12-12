@@ -714,16 +714,48 @@ body.cursor-text .cursor-ring{ opacity:0 !important; }
 
 .hero-body{ position:relative; z-index:1; width:min(1180px,100%); margin:0 auto; }
 
+/* 首屏身份行 + 实时天气：一条横排，左对齐网格，右侧天气贴右，
+   窄屏自动换行；天气拿不到数据时整块 hidden，不留空位 */
+.hero-live{
+  display:flex; align-items:center; justify-content:flex-start;
+  gap:10px 18px; flex-wrap:wrap; margin-bottom:18px;
+}
 .hero-kicker{
   display:inline-flex; align-items:center; gap:14px;
   font-family:var(--font-mono); font-size:12px; letter-spacing:.34em; color:var(--c1);
-  margin-bottom:18px;
 }
+
+.hero-weather{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.16em;
+  color:var(--ink-faint); white-space:nowrap;
+}
+/* 和身份行之间用一根 1px 发丝线隔开，不加符号，保持"读数"感 */
+.hero-weather::before{
+  content:""; width:1px; height:12px; margin-right:6px;
+  background:linear-gradient(180deg,transparent,var(--line),transparent);
+}
+.hw-dot{
+  width:5px; height:5px; border-radius:50%; background:var(--c1);
+  box-shadow:0 0 8px rgba(var(--c1-rgb),.7); animation:hwPulse 3.6s ease-in-out infinite;
+}
+@keyframes hwPulse{ 0%,100%{ opacity:.35 } 50%{ opacity:1 } }
+.hw-icon{ width:14px; height:14px; flex:none; color:var(--ink-dim); }
+.hw-city{ color:var(--ink-dim); }
+.hw-temp{
+  font-family:var(--font-display); font-size:15px; font-weight:600;
+  letter-spacing:0; line-height:1; color:var(--ink);
+}
+.hw-cond{ color:var(--ink-dim); }
 .kicker-line{ width:44px; height:1px; background:linear-gradient(90deg,transparent,var(--c1)); }
 /* 窄屏上这行字改成 21 个字，再配 .34em 的字距就会顶满整个屏幕——收一点 */
 @media (max-width:900px){
   .hero-kicker{ font-size:10.5px; letter-spacing:.16em; gap:10px; }
   .kicker-line{ width:26px; }
+  .hero-live{ margin-bottom:14px; gap:8px 14px; }
+  .hero-weather{ font-size:10px; letter-spacing:.1em; gap:7px; }
+  .hero-weather::before{ display:none; }
+  .hw-temp{ font-size:13.5px; }
 }
 
 /* 大标题：厚重无衬线 + 自上而下极淡的渐变。不做故障错位、不做描边残影——
@@ -2073,6 +2105,7 @@ body.cursor-text .cursor-ring{ opacity:0 !important; }
 
 /* ---------------- 15. 动效降级（尊重系统「减少动态效果」） ---------------- */
 @media (prefers-reduced-motion:reduce){
+  .hw-dot{ animation:none; opacity:.85; }
   html{ scroll-behavior:auto; }
   *,*::before,*::after{
     animation-duration:.001ms !important; animation-iteration-count:1 !important;

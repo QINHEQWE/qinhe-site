@@ -3126,6 +3126,78 @@
     window.QH_LIGHTBOX = { open: open, close: close };
   })();
 
+  /* ============================================================
+   * 14. 首屏天气（open-meteo：免费、无 key、支持跨域）
+   * ------------------------------------------------------------
+   *  - 只在 #heroWeather 存在时跑；拿不到数据就保持 hidden，不留空位
+   *  - sessionStorage 缓存 30 分钟，失败静默（网络/墙/接口改版都别影响首屏）
+   * ============================================================ */
+  (function weather() {
+    var box = document.getElementById('heroWeather');
+    var cfg = CFG.weather;
+    if (!box || !cfg || !cfg.enabled) return;
+
+    // WMO 天气代码 → [中文, 图标]
+    var ICONS = {
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>',
+      cloud: '<path d="M7.5 18h9a3.8 3.8 0 0 0 .5-7.56A5.4 5.4 0 0 0 6.3 11.2 3.4 3.4 0 0 0 7.5 18Z"/>',
+      rain: '<path d="M7.5 15h9a3.8 3.8 0 0 0 .5-7.56A5.4 5.4 0 0 0 6.3 8.2 3.4 3.4 0 0 0 7.5 15Z"/><path d="M8.5 18.5l-1 2M12.5 18.5l-1 2M16.5 18.5l-1 2"/>',
+      snow: '<path d="M7.5 15h9a3.8 3.8 0 0 0 .5-7.56A5.4 5.4 0 0 0 6.3 8.2 3.4 3.4 0 0 0 7.5 15Z"/><path d="M8 19h.01M12 19h.01M16 19h.01M10 21.4h.01M14 21.4h.01"/>',
+      fog: '<path d="M4 10h16M6 14h12M4 18h16"/>',
+      storm: '<path d="M7.5 14h9a3.8 3.8 0 0 0 .5-7.56A5.4 5.4 0 0 0 6.3 7.2 3.4 3.4 0 0 0 7.5 14Z"/><path d="M12.5 15.5l-2 3.5h3L12 23"/>'
+    };
+    var MAP = {
+      0: ['晴', 'sun'], 1: ['少云', 'sun'], 2: ['多云', 'cloud'], 3: ['阴', 'cloud'],
+      45: ['雾', 'fog'], 48: ['雾凇', 'fog'],
+      51: ['毛毛雨', 'rain'], 53: ['毛毛雨', 'rain'], 55: ['毛毛雨', 'rain'],
+      56: ['冻雨', 'rain'], 57: ['冻雨', 'rain'],
+      61: ['小雨', 'rain'], 63: ['中雨', 'rain'], 65: ['大雨', 'rain'],
+      66: ['冻雨', 'rain'], 67: ['冻雨', 'rain'],
+      71: ['小雪', 'snow'], 73: ['中雪', 'snow'], 75: ['大雪', 'snow'], 77: ['雪粒', 'snow'],
+      80: ['阵雨', 'rain'], 81: ['阵雨', 'rain'], 82: ['强阵雨', 'rain'],
+      85: ['阵雪', 'snow'], 86: ['阵雪', 'snow'],
+      95: ['雷阵雨', 'storm'], 96: ['雷阵雨', 'storm'], 99: ['雷暴', 'storm']
+    };
+
+    var KEY = 'qh_weather';
+    var TTL = 30 * 60e3;
+
+    function paint(cur) {
+      if (!cur || cur.temperature_2m == null) return;
+      var t = Math.round(cur.temperature_2m);
+      var pair = MAP[cur.weather_code] || ['—', 'cloud'];
+      var feel = cur.apparent_temperature == null ? null : Math.round(cur.apparent_temperature);
+      $('.hw-city', box).textContent = cfg.city;
+      $('.hw-temp', box).textContent = t + '°';
+      $('.hw-cond', box).textContent = pair[0];
+      $('.hw-icon', box).innerHTML = ICONS[pair[1]] || ICONS.cloud;
+      box.title = cfg.city + ' ' + t + '°C ' + pair[0] +
+                  (feel != null && feel !== t ? '（体感 ' + feel + '°C）' : '');
+      box.setAttribute('aria-label', cfg.city + '当前天气 ' + t + ' 度 ' + pair[0]);
+      box.hidden = false;
+    }
+
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.t && Date.now() - cached.t < TTL) { paint(cached.d); return; }
+
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : 0;
+
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon +
+          '&current=temperature_2m,apparent_temperature,weather_code&timezone=auto',
+          ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (timer) clearTimeout(timer);
+        var cur = j && j.current;
+        if (!cur) return;
+        paint(cur);
+        try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: cur })); } catch (e) {}
+      })
+      .catch(function () { if (timer) clearTimeout(timer); });
+  })();
+
   /* 卡片 / 图集都是脚本现渲染的：pager.js 在解析期跑揭示动画时它们还不存在，
      这里补跑一次，直接带 #hash 打开（或刷新）时才不会整页空白 */
   window.addEventListener('load', function () {
