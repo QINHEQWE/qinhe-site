@@ -318,10 +318,14 @@ body.cursor-text .cursor-ring{ opacity:0 !important; }
 .nav-links a:hover{ color:var(--ink); background:rgba(255,255,255,.05); }
 .nav-links a.active{ color:var(--ink); background:transparent; }
 .nav-links a.active i{ opacity:1; }
+/* 激活态下划线：以前是 16px 的小横条、居中于"01 档案"整个链接，
+   结果正好落在序号和文字的缝里，看着像偏了。现在改成整条项目宽度的渐隐下划线，
+   两端淡出，读作"当前标签"，也不会和序号抢位置。 */
 .nav-links a.active::after{
-  content:""; position:absolute; left:50%; bottom:3px; translate:-50% 0;
-  width:16px; height:2px; border-radius:2px; background:var(--c1);
-  box-shadow:0 0 6px rgba(var(--c1-rgb),.5);
+  content:""; position:absolute; left:14px; right:14px; bottom:3px; height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--c1) 22%,var(--c1) 78%,transparent);
+  box-shadow:0 0 8px rgba(var(--c1-rgb),.35);
 }
 
 .nav-right{ display:flex; align-items:center; gap:10px; }
