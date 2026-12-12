@@ -54,7 +54,7 @@
   --font-sans:"Segoe UI","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Source Han Sans CN","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   /* 标题专用：大字号下用光学尺寸更合适的 Display 变体（Win11 自带，其它系统自动回落） */
   --font-display:"Segoe UI Variable Display","Segoe UI","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Source Han Sans CN","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  --font-mono:"Cascadia Mono","JetBrains Mono","SF Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace;
+  --font-mono:"Cascadia Mono","JetBrains Mono","SF Mono",Consolas,"DejaVu Sans Mono",Menlo,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",monospace;
   --font-latin:"Space Grotesk","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
   /* 章节标题 / 首页身份行：粗宋。拉丁字符不在子集里，自动落到 --font-display */
   --font-serif:"QH Serif",var(--font-display);
@@ -726,9 +726,9 @@ body.cursor-text .cursor-ring{ opacity:0 !important; }
 }
 
 .hero-weather{
-  display:inline-flex; align-items:center; gap:8px;
-  font-family:var(--font-mono); font-size:11px; letter-spacing:.16em;
-  color:var(--ink-faint); white-space:nowrap;
+  display:inline-flex; align-items:center; gap:7px;
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.08em;
+  color:var(--ink-dim); white-space:nowrap;
 }
 /* 和身份行之间用一根 1px 发丝线隔开，不加符号，保持"读数"感 */
 .hero-weather::before{
@@ -753,7 +753,7 @@ body.cursor-text .cursor-ring{ opacity:0 !important; }
   .hero-kicker{ font-size:10.5px; letter-spacing:.16em; gap:10px; }
   .kicker-line{ width:26px; }
   .hero-live{ margin-bottom:14px; gap:8px 14px; }
-  .hero-weather{ font-size:10px; letter-spacing:.1em; gap:7px; }
+  .hero-weather{ font-size:11px; letter-spacing:.06em; gap:6px; }
   .hero-weather::before{ display:none; }
   .hw-temp{ font-size:13.5px; }
 }

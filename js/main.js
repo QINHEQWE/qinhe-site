@@ -3188,7 +3188,16 @@
       'Inner Mongolia': '内蒙古'
     };
 
-    // 依次尝试的 IP 定位服务；pick() 统一成 { lat, lon, city, region }
+    // 国家/地区中文名：城市名没收录、又不是中国时，用它兜底（比如走代理出口在香港）
+    var COUNTRY_CN = {
+      HK: '香港', TW: '台湾', MO: '澳门', CN: '中国', SG: '新加坡', JP: '日本',
+      KR: '韩国', US: '美国', GB: '英国', CA: '加拿大', AU: '澳大利亚', NZ: '新西兰',
+      DE: '德国', FR: '法国', NL: '荷兰', IT: '意大利', ES: '西班牙', RU: '俄罗斯',
+      TH: '泰国', MY: '马来西亚', VN: '越南', PH: '菲律宾', ID: '印尼', IN: '印度',
+      AE: '阿联酋', TR: '土耳其', BR: '巴西'
+    };
+
+    // 依次尝试的 IP 定位服务；pick() 统一成 { lat, lon, city, region, cc }
     var PROVIDERS = [
       {
         url: 'https://ipinfo.io/json',
@@ -3196,28 +3205,28 @@
           if (!j || !j.loc) return null;
           var a = String(j.loc).split(',');
           if (a.length !== 2) return null;
-          return { lat: parseFloat(a[0]), lon: parseFloat(a[1]), city: j.city, region: j.region };
+          return { lat: parseFloat(a[0]), lon: parseFloat(a[1]), city: j.city, region: j.region, cc: j.country };
         }
       },
       {
         url: 'https://api.ip.sb/geoip',
         pick: function (j) {
           if (!j || !j.latitude) return null;
-          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region };
+          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region, cc: j.country_code };
         }
       },
       {
         url: 'https://freeipapi.com/api/json',
         pick: function (j) {
           if (!j || !j.latitude) return null;
-          return { lat: j.latitude, lon: j.longitude, city: j.cityName, region: j.regionName };
+          return { lat: j.latitude, lon: j.longitude, city: j.cityName, region: j.regionName, cc: j.countryCode };
         }
       },
       {
         url: 'https://ipwho.is/',
         pick: function (j) {
           if (!j || j.success === false || !j.latitude) return null;
-          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region };
+          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region, cc: j.country_code };
         }
       }
     ];
@@ -3294,10 +3303,14 @@
             var hit = p.pick(j);
             if (!hit || !isFinite(hit.lat) || !isFinite(hit.lon)) { next(); return; }
 
-            var sameProv = cfg.region && provOf(hit.region) === cfg.region;
+            var cc = String(hit.cc || '').toUpperCase();
+            var sameProv = cc === 'CN' && cfg.region && provOf(hit.region) === cfg.region;
             var sameCity = near(hit.lat, cfg.lat) && near(hit.lon, cfg.lon);
-            var city = (sameProv || sameCity) ? cfg.city
-                     : (CITY_CN[hit.city] || hit.city || cfg.city);
+            var city;
+            if (sameProv || sameCity) city = cfg.city;
+            else if (CITY_CN[hit.city]) city = CITY_CN[hit.city];
+            else if (COUNTRY_CN[cc]) city = COUNTRY_CN[cc];   // 香港 / 日本 / 美国 …
+            else city = hit.city || cfg.city;
 
             var loc = { lat: hit.lat, lon: hit.lon, city: city };
             try {
