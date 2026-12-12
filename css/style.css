@@ -354,6 +354,11 @@ body.cursor-on a, body.cursor-on button, body.cursor-on input{ cursor:none; }
 .nav-now-eq i:nth-child(3){ animation-delay:.36s; }
 .nav-now-eq i:nth-child(4){ animation-delay:.12s; }
 
+/* 暂停态：柱状停住、整体压暗，但胶囊留着——点它就是"继续" */
+.nav-now.is-paused{ border-color:var(--line-strong); background:transparent; }
+.nav-now.is-paused .nav-now-eq i{ animation-play-state:paused; opacity:.45; }
+.nav-now.is-paused .nav-now-text{ color:var(--ink-dim); }
+
 .nav-burger{
   display:none; width:40px; height:40px; border:1px solid var(--line); border-radius:10px;
   background:transparent; position:relative; cursor:pointer;

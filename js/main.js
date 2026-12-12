@@ -2358,7 +2358,7 @@
     }
 
     function showKeys() {
-      toast('<kbd>Space</kbd>播放 <kbd>M</kbd>静音 <kbd>N</kbd>/<kbd>B</kbd>切歌 <kbd>T</kbd>主题 <kbd>/</kbd>搜索 <kbd>1</kbd>-<kbd>5</kbd>跳转 <kbd>?</kbd>帮助', 5600);
+      toast('<kbd>Space</kbd>播放 <kbd>M</kbd>静音 <kbd>N</kbd>/<kbd>B</kbd>切歌 <kbd>T</kbd>主题 <kbd>/</kbd>搜索 <kbd>K</kbd>面板 <kbd>1</kbd>-<kbd>5</kbd>跳转 <kbd>?</kbd>帮助', 5600);
     }
 
     var all = [], view = [], sel = 0;
@@ -2498,6 +2498,7 @@
         toast('主题：' + THEME_LABEL[next]);
       }
       else if (k === 'g' || k === 'h') { jump('home'); }
+      else if (k === 'k') { e.preventDefault(); open(); }
       else if (k >= '1' && k <= '5') { jump(['profile', 'hobbies', 'works', 'terminal', 'connect'][+k - 1]); }
       else if (k === '?' || (k === '/' && e.shiftKey)) { showKeys(); }
     });
@@ -2523,19 +2524,23 @@
     if (!now || !nowText) return;
     var panel = $('.collection');
 
+    /* 播放/暂停后不要收起：暂停态也留着，才能再点一下继续 */
     document.addEventListener('qh:player-state', function (e) {
       var d = e.detail || {};
-      if (d.playing) {
-        nowText.textContent = d.title || '正在播放';
-        now.hidden = false;
-      } else {
-        // 暂停时收起：导航栏不该一直挂着一条"暂停"的提示
-        now.hidden = true;
-      }
+      if (d.title) nowText.textContent = d.title;
+      now.hidden = false;
+      now.classList.toggle('is-paused', !d.playing);
+      now.setAttribute('aria-label', d.playing ? '正在播放，点击暂停' : '已暂停，点击继续');
+      now.title = d.playing ? '点击暂停 · 双击跳到播放器' : '点击继续 · 双击跳到播放器';
+      now.setAttribute('aria-pressed', d.playing ? 'true' : 'false');
     });
 
+    /* 单击＝暂停/继续；双击＝跳到播放器（想调音量/换歌时用） */
     now.addEventListener('click', function () {
-      // 播放器在「领域」页里：先翻过去，再滚到收藏集
+      if (window.QH_PLAYER) window.QH_PLAYER.toggle();
+    });
+    now.addEventListener('dblclick', function (e) {
+      e.preventDefault();
       if (window.QH_PAGER) { window.QH_PAGER.go('hobbies', { scrollTo: panel }); return; }
       if (panel) panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     });
