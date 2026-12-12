@@ -3252,7 +3252,8 @@
       $('.hw-cond', box).textContent = pair[0];
       $('.hw-icon', box).innerHTML = ICONS[pair[1]] || ICONS.cloud;
       box.title = loc.city + ' ' + t + '°C ' + pair[0] +
-                  (feel != null && feel !== t ? '（体感 ' + feel + '°C）' : '');
+                  (feel != null && feel !== t ? '（体感 ' + feel + '°C）' : '') +
+                  (loc.note ? ' · ' + loc.note : '');
       box.setAttribute('aria-label', loc.city + '当前天气 ' + t + ' 度 ' + pair[0]);
       box.hidden = false;
     }
@@ -3285,7 +3286,7 @@
 
       var geo = null;
       try { geo = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (e) { geo = null; }
-      if (geo && geo.t && Date.now() - geo.t < G_TTL && geo.lat) {
+      if (geo && geo.t && geo.lat && !geo.abroad && Date.now() - geo.t < G_TTL) {
         loadWeather({ lat: geo.lat, lon: geo.lon, city: geo.city || cfg.city });
         return;
       }
@@ -3304,12 +3305,20 @@
             if (!hit || !isFinite(hit.lat) || !isFinite(hit.lon)) { next(); return; }
 
             var cc = String(hit.cc || '').toUpperCase();
-            var sameProv = cc === 'CN' && cfg.region && provOf(hit.region) === cfg.region;
+            // 方案 B：出口 IP 不在中国大陆（多半是代理/加速器），不跟随，直接用默认城市
+            if (cc && cc !== 'CN') {
+              try {
+                localStorage.setItem(GKEY, JSON.stringify({ t: Date.now(), abroad: 1 }));
+              } catch (e) {}
+              loadWeather({ lat: cfg.lat, lon: cfg.lon, city: cfg.city,
+                            note: COUNTRY_CN[cc] ? '出口 IP 在' + COUNTRY_CN[cc] + '，已用默认城市' : '出口 IP 在境外，已用默认城市' });
+              return;
+            }
+            var sameProv = cfg.region && provOf(hit.region) === cfg.region;
             var sameCity = near(hit.lat, cfg.lat) && near(hit.lon, cfg.lon);
             var city;
             if (sameProv || sameCity) city = cfg.city;
             else if (CITY_CN[hit.city]) city = CITY_CN[hit.city];
-            else if (COUNTRY_CN[cc]) city = COUNTRY_CN[cc];   // 香港 / 日本 / 美国 …
             else city = hit.city || cfg.city;
 
             var loc = { lat: hit.lat, lon: hit.lon, city: city };
