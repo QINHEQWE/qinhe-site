@@ -173,6 +173,15 @@ window.SITE_CONFIG = {
 
     localTracks: [
       {
+        title: 'Outside the Mountain',
+        en: 'OUTSIDE THE MOUNTAIN',
+        artist: '鸣潮先约电台 / xBay / GONG',
+        album: '先约电台 EP3.6',
+        src: 'audio/outside-the-mountain.mp3',
+        duration: 253,
+        cover: 'audio/covers/outside-the-mountain.jpg'
+      },
+      {
         title: 'Inferno',
         en: 'INFERNO',
         artist: '澤野弘之',
@@ -209,15 +218,6 @@ window.SITE_CONFIG = {
         src: 'audio/zuo-ye-feng.mp3',
         duration: 141,
         cover: 'audio/covers/2738035652.jpg'
-      },
-      {
-        title: 'Outside the Mountain',
-        en: 'OUTSIDE THE MOUNTAIN',
-        artist: '鸣潮先约电台 / xBay / GONG',
-        album: '先约电台 EP3.6',
-        src: 'audio/outside-the-mountain.mp3',
-        duration: 253,
-        cover: 'audio/covers/outside-the-mountain.jpg'
       },
       {
         title: '初听',

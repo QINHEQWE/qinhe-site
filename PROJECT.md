@@ -247,7 +247,7 @@ window.QH_PAGER = {
 
 **播放列表**
 
-- 第一首换成 Inferno（澤野弘之），`duration: 234`，`hue: 74` + `glyph: 'star'`
+- 曲目顺序：01 Outside the Mountain（鸣潮先约电台/xBay/GONG）→ 02 Inferno（澤野弘之，`duration: 234`）→ 03 衡山路宛平路 → 04 SACRA → 05 昨夜风今宵月 → 06 初听
 - mp3 已重命名为 `audio/inferno.mp3`，封面 `audio/covers/inferno.jpg`（PROMARE OST 原盘封面，400×400）；`hue`+`glyph` 保留作为没有封面时的兜底
 
 **网页搜索（两个入口，一套状态）**
