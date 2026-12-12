@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qinhe-site.netlify.app/sitemap.xml
+Sitemap: https://luminous-trifle-477bd2.netlify.app/sitemap.xml
