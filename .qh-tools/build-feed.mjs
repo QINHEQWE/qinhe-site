@@ -8,7 +8,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 
 // 站点地址：换自定义域名时改这一行（和 index.html 里的 canonical 保持一致）
-const SITE = (process.env.QH_SITE || 'https://luminous-trifle-477bd2.netlify.app').replace(/\/+$/, '');
+const SITE = (process.env.QH_SITE || 'https://qinhesys.netlify.app').replace(/\/+$/, '');
 const TITLE = 'QINHE · 更新';
 const DESC = '一个普通人的数字角落：在玩的游戏、在折腾的 AI、在听的歌。';
 

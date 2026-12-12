@@ -2,43 +2,43 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>QINHE · 更新</title>
-    <link>https://luminous-trifle-477bd2.netlify.app/</link>
+    <link>https://qinhesys.netlify.app/</link>
     <description>一个普通人的数字角落：在玩的游戏、在折腾的 AI、在听的歌。</description>
     <language>zh-CN</language>
     <lastBuildDate>Sun, 13 Dec 2026 01:00:00 GMT</lastBuildDate>
-    <atom:link href="https://luminous-trifle-477bd2.netlify.app/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="https://qinhesys.netlify.app/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>404 页、AVIF 图片、音频瘦身</title>
-      <link>https://luminous-trifle-477bd2.netlify.app/#works</link>
-      <guid isPermaLink="false">https://luminous-trifle-477bd2.netlify.app/update/2026-12-13-0</guid>
+      <link>https://qinhesys.netlify.app/#works</link>
+      <guid isPermaLink="false">https://qinhesys.netlify.app/update/2026-12-13-0</guid>
       <pubDate>Sun, 13 Dec 2026 01:00:00 GMT</pubDate>
       <description>不存在的路径有了同款深色 404；天际图转 AVIF，音频压到 128k，整站体积从约 60MB 降到约 25MB。</description>
     </item>
     <item>
       <title>页脚与导航收口</title>
-      <link>https://luminous-trifle-477bd2.netlify.app/#works</link>
-      <guid isPermaLink="false">https://luminous-trifle-477bd2.netlify.app/update/2026-12-13-1</guid>
+      <link>https://qinhesys.netlify.app/#works</link>
+      <guid isPermaLink="false">https://qinhesys.netlify.app/update/2026-12-13-1</guid>
       <pubDate>Sun, 13 Dec 2026 01:00:00 GMT</pubDate>
       <description>页脚加快捷键提示与三格状态；导航激活下划线改挂中文标签，居中不再漂。</description>
     </item>
     <item>
       <title>作品页 3 列 + 领域卡对齐</title>
-      <link>https://luminous-trifle-477bd2.netlify.app/#works</link>
-      <guid isPermaLink="false">https://luminous-trifle-477bd2.netlify.app/update/2026-12-12-2</guid>
+      <link>https://qinhesys.netlify.app/#works</link>
+      <guid isPermaLink="false">https://qinhesys.netlify.app/update/2026-12-12-2</guid>
       <pubDate>Sat, 12 Dec 2026 01:00:00 GMT</pubDate>
       <description>作品封面卡通栏、其余三张一行；领域三张卡底部对齐。</description>
     </item>
     <item>
       <title>宋体标题与静态副本</title>
-      <link>https://luminous-trifle-477bd2.netlify.app/#works</link>
-      <guid isPermaLink="false">https://luminous-trifle-477bd2.netlify.app/update/2026-12-12-3</guid>
+      <link>https://qinhesys.netlify.app/#works</link>
+      <guid isPermaLink="false">https://qinhesys.netlify.app/update/2026-12-12-3</guid>
       <pubDate>Sat, 12 Dec 2026 01:00:00 GMT</pubDate>
       <description>章节标题换中文宋体子集；五个内容容器补静态副本，不执行 JS 的爬虫也能读到内容。</description>
     </item>
     <item>
       <title>上线</title>
-      <link>https://luminous-trifle-477bd2.netlify.app/#works</link>
-      <guid isPermaLink="false">https://luminous-trifle-477bd2.netlify.app/update/2026-12-12-4</guid>
+      <link>https://qinhesys.netlify.app/#works</link>
+      <guid isPermaLink="false">https://qinhesys.netlify.app/update/2026-12-12-4</guid>
       <pubDate>Sat, 12 Dec 2026 01:00:00 GMT</pubDate>
       <description>Netlify + GitHub Pages 之前的一版：分页器、终端、播放器、灯箱、命令面板全部就位。</description>
     </item>

@@ -9,7 +9,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 
 // ↓↓↓ 换域名时改这一行就够了（也可以命令行传参）
-const DEFAULT_SITE = 'https://luminous-trifle-477bd2.netlify.app';
+const DEFAULT_SITE = 'https://qinhesys.netlify.app';
 
 const arg = process.argv[2];
 const SITE = (arg || DEFAULT_SITE).replace(/\/+$/, '');
