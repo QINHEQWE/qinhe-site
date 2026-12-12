@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#05070d">
 
 <!-- 分享预览 / SEO：换自定义域名时，改这一段的 canonical、og:url、og:image、twitter:image 四处 -->
+<link rel="alternate" type="application/rss+xml" title="QINHE · 更新" href="/feed.xml">
 <link rel="canonical" href="https://luminous-trifle-477bd2.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="QINHE.SYS">
@@ -59,10 +60,10 @@
   });
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261213j">
+<link rel="stylesheet" href="css/style.css?v=20261213k">
 
 <!-- 内容配置：改内容只改 js/config.js -->
-<script src="js/config.js?v=20261213j"></script>
+<script src="js/config.js?v=20261213k"></script>
 </head>
 <body>
 
@@ -380,7 +381,7 @@
         <dl class="footer-now">
           <div><dt>NOW PLAYING</dt><dd id="footerNow">IDLE</dd></div>
           <div><dt>RECENT</dt><dd>我的天际 · 画面整合</dd></div>
-          <div><dt>UPDATED</dt><dd id="footerUpdated">—</dd></div>
+          <div><dt>UPDATED</dt><dd id="footerUpdated"><a href="/feed.xml" title="RSS 订阅更新" rel="alternate">—</a></dd></div>
         </dl>
       </div>
       <div class="footer-inner">
@@ -451,7 +452,10 @@
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <div class="lb-stage">
-    <img class="lb-img" id="lbImg" alt="">
+    <picture class="lb-pic">
+      <source id="lbSrc" type="image/avif">
+      <img class="lb-img" id="lbImg" alt="">
+    </picture>
     <div class="lb-missing" id="lbMissing" hidden>
       <span>这张图还没放进来</span>
       <code id="lbPath"></code>
@@ -466,7 +470,7 @@
 <!-- 快捷键提示条（首次按 ? 或从命令面板打开） -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/pager.js?v=20261213j"></script>
-<script src="js/main.js?v=20261213j"></script>
+<script src="js/pager.js?v=20261213k"></script>
+<script src="js/main.js?v=20261213k"></script>
 </body>
 </html>

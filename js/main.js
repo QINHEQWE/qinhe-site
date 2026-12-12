@@ -23,6 +23,10 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  // 同目录同名的 .avif 由 .qh-tools/build-assets.mjs 生成；不存在时浏览器自动回落 <img>
+  var avifOf = function (src) {
+    return /\.jpe?g$/i.test(String(src || '')) ? src.replace(/\.jpe?g$/i, '.avif') : '';
+  };
   // 把「游戏 / AI / 音乐」高亮（每个词全站只在第一次出现的地方上色，避免满屏都是颜色）
   var richSeen = {};
   var rich = function (s) {
@@ -1321,6 +1325,26 @@
      内容全部来自 config.js 的 works；加一条就多一张卡。
      翻页动画 / 揭示动画都由 js/pager.js 负责，这里只画 DOM。
      ------------------------------------------------------------ */
+  /* ---------- 访问统计（配置为空就什么都不做） ---------- */
+  (function analytics() {
+    var a = CFG.analytics;
+    if (!a || !a.provider || !a.src) return;
+    var s = document.createElement('script');
+    s.defer = true;
+    if (a.provider === 'umami') {
+      s.src = a.src;
+      s.setAttribute('data-website-id', a.websiteId || '');
+    } else if (a.provider === 'plausible') {
+      s.src = a.src;
+      s.setAttribute('data-domain', a.websiteId || location.hostname);
+    } else if (a.provider === 'goatcounter') {
+      s.src = a.src;
+      s.setAttribute('data-goatcounter', a.src);
+      s.async = true;
+    } else return;
+    document.head.appendChild(s);
+  })();
+
   (function works() {
     var host = $('#worksGrid');
     if (!host) return;
@@ -1354,8 +1378,11 @@
             var thumb = (w.thumbs && w.thumbs[k]) || src;
             // 和 CSS 的 aspect-ratio 对齐（作品图统一 2.9:1），避免预留高度和实际渲染差一截
             var dim = thumb === src ? ' width="2000" height="690"' : ' width="800" height="276"';
-            return '<img src="' + esc(thumb) + '" alt="' + esc(alt) + '"' +
-              ' loading="lazy" decoding="async"' + dim + '>';
+            var av = avifOf(thumb);
+            return (av ? '<picture><source type="image/avif" srcset="' + esc(av) + '">' : '') +
+              '<img src="' + esc(thumb) + '" alt="' + esc(alt) + '"' +
+              ' loading="lazy" decoding="async"' + dim + '>' +
+              (av ? '</picture>' : '');
           }).join('') + '</figure>'
         : '';
 
@@ -2709,10 +2736,13 @@
         var mod = new Date(document.lastModified);
         var ok = !isNaN(mod.getTime()) && mod.getFullYear() > 2000;
         var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
-        updEl.textContent = ok
+        // 这一格同时是 RSS 入口：只改里面那层文字，保留 <a>
+        var txt = ok
           ? mod.getFullYear() + '.' + pad2(mod.getMonth() + 1) + '.' + pad2(mod.getDate())
-          : '2026.12.12';
-        updEl.title = ok ? '最后部署 ' + mod.toLocaleString() : '';
+          : CFG.changelog && CFG.changelog[0] ? CFG.changelog[0].date.replace(/-/g, '.') : '2026.12.12';
+        var link = updEl.querySelector('a');
+        if (link) { link.textContent = txt; link.title = 'RSS 订阅更新' + (ok ? ' · 最后部署 ' + mod.toLocaleString() : ''); }
+        else { updEl.textContent = txt; }
       }
 
       /* NOW PLAYING：播放器或单曲卡开始放歌时，页脚这格跟着换成曲名 */
@@ -2985,7 +3015,7 @@
   (function lightbox() {
     var root = $('#lb');
     if (!root) return;
-    var img = $('#lbImg'), missing = $('#lbMissing'), pathEl = $('#lbPath');
+    var img = $('#lbImg'), lbSrc = $('#lbSrc'), missing = $('#lbMissing'), pathEl = $('#lbPath');
     var capText = $('#lbText'), countEl = $('#lbCount');
     var prevBtn = $('[data-lb-prev]', root), nextBtn = $('[data-lb-next]', root);
     var closeBtn = $('.lb-close', root);
@@ -3019,6 +3049,8 @@
       if (pathEl) pathEl.textContent = it.src;
       if (img) {
         img.alt = it.caption || '天际摄影';
+        var av = avifOf(it.src);
+        if (lbSrc) { if (av) lbSrc.srcset = av; else lbSrc.removeAttribute('srcset'); }
         img.src = it.src;
       }
       if (capText) capText.textContent = it.caption || '';
@@ -3029,7 +3061,12 @@
       // 预热前后各一张，翻页不白屏
       [-1, 1].forEach(function (d) {
         var t = list[(idx + d + list.length) % list.length];
-        if (t && !warmed[t.src]) { warmed[t.src] = 1; var p = new Image(); p.src = t.src; }
+        if (t && !warmed[t.src]) {
+          warmed[t.src] = 1;
+          var p = new Image(); p.src = t.src;
+          var pa = avifOf(t.src);
+          if (pa) { var q = new Image(); q.src = pa; }
+        }
       });
     }
 

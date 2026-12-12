@@ -41,8 +41,10 @@
 | `js/main.js` | 3099 | 全部逻辑，按编号段落组织（工具→主题→开机→渲染→联系入口→播放器→终端→命令面板（含站内搜索）→图片灯箱→页脚读数） |
 | `assets/fonts/` | — | `space-grotesk-latin.woff2`（22KB，拉丁显示字体）+ `noto-serif-sc-subset.woff2`（13.5KB，中文标题子集，见 3.7） |
 | `images/skyrim/thumb/` | — | 2 张 800px 缩略图（`scenery-02/04`），给作品封面卡用；灯箱仍读 `images/skyrim/` 里的 2000px 原图 |
-| `audio/` | — | 6 首曲目（约 57 MB）+ `covers/` 6 张封面 |
-| `images/skyrim/` | — | 灯箱用的天际截图 8 张（`scenery-01..04` / `character-01..04`，2000×828 JPEG），文件名要和 `config.hobbies[].galleries[].images` 里一致 |
+| `audio/` | — | 6 首曲目（**约 24 MB，128kbps**）+ `covers/` 6 张封面 |
+| `images/skyrim/` | — | 灯箱用的天际截图 8 张（`scenery-01..04` / `character-01..04`，2000×828），**同名 `.avif` 是首选格式、`.jpg` 是回落**；文件名要和 `config.hobbies[].galleries[].images` 里一致 |
+| `404.html` | — | 不存在的路径由它接管（Netlify 根目录 404 约定）；不引用 main.js / pager.js，样式在 `style.css` 第 17 段 |
+| `feed.xml` | — | 更新日志 RSS，由 `node .qh-tools/build-feed.mjs` 从 `config.changelog` 生成 |
 
 **改内容只改 `js/config.js`**，HTML / CSS / JS 都不用动。结构：
 
@@ -514,6 +516,16 @@ node build-assets.mjs    # 重新生成字体子集 + images/skyrim/thumb/ 缩�
 
 ---
 
+### 4.17 第十五轮：404 / AVIF / 音频瘦身 / RSS / 统计占位
+
+- **404**：根目录 `404.html`，Netlify 自动接管所有未命中路径。它刻意不加载 `main.js`/`pager.js`——分页器会拦截 `/ #` 链接，而这一页的链接必须是真的跳转。样式在 `style.css` 第 17 段（`.err-page`）。
+- **AVIF**：`images/skyrim/**/*.avif` 与同名 jpg 并存，尺寸一致。前端靠 `avifOf()`（`js/main.js` 顶层工具）把 `x.jpg` 推成 `x.avif`，用 `<picture><source type="image/avif">` 包住 `<img>`；灯箱是 `#lbSrc` + `#lbImg` 两层。**没有 avif 的图会自动回落**，不存在的 source 不影响渲染。
+  - 生成命令（本机临时 ffmpeg，工程外）：`-vf scale=in_range=full:out_range=full,format=yuv444p -c:v libaom-av1 -crf 28 -still-picture 1 -cpu-used 4 -color_range pc -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1`
+  - 必须带 full-range + 4:4:4，否则浏览器解码会发灰（踩过）。
+- **音频**：6 首从 ~320kbps 压到 **128kbps**（mp3 用 libmp3lame，m4a 用 aac，`-vn` 去掉封面视频轨），总 57MB → 24MB，时长逐首对齐（`ffprobe` 校验）。
+- **RSS**：`config.changelog` 是唯一事实源，`node .qh-tools/build-feed.mjs` 生成 `feed.xml`；页脚 `UPDATED` 那格同时是 RSS 入口（`#footerUpdated a`），改日期时只写 `<a>` 里的文字，保留链接。
+- **统计（占位）**：`config.analytics = { provider, src, websiteId }`，支持 umami / plausible / goatcounter；配置为空时 `main.js` 里那 12 行注入逻辑什么都不做。注册后填两行即生效。
+
 ## 5. 关键坑（踩过，别再踩）
 
 ### 5.1 `file://` 下接 Web Audio 会让音频永久变哑 ⚠️ 最重要
@@ -720,7 +732,8 @@ page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 
 > 音频懒加载已经做了（`preload="none"` + `ensureSrc()`），不用再排。
 >
-> 第十四轮新增的可选项：把音频压到 192kbps（现在 6 首约 300kbps、合计 57MB；本机没有 ffmpeg，没做）、
+> 已完成的可选项：音频压到 128kbps（57MB → 24MB）、天际图转 AVIF（1.8MB → 776KB）、404 页、RSS、统计占位。
+> 仍然可做：
 > 站内搜索再扩到曲目和灯箱说明、给作品 02/03/04 也配缩略图。
 
 ---

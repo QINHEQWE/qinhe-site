@@ -262,6 +262,27 @@ window.SITE_CONFIG = {
     desc: '点开直接写信'
   },
 
+  /* ---------- 更新日志（只喂给 feed.xml，不在页面上渲染） ---------- */
+  /* 加一条就往数组最前面插一条，然后跑 node .qh-tools/build-feed.mjs */
+  changelog: [
+    { date: '2026-12-13', title: '404 页、AVIF 图片、音频瘦身', text: '不存在的路径有了同款深色 404；天际图转 AVIF，音频压到 128k，整站体积从约 60MB 降到约 25MB。' },
+    { date: '2026-12-13', title: '页脚与导航收口', text: '页脚加快捷键提示与三格状态；导航激活下划线改挂中文标签，居中不再漂。' },
+    { date: '2026-12-12', title: '作品页 3 列 + 领域卡对齐', text: '作品封面卡通栏、其余三张一行；领域三张卡底部对齐。' },
+    { date: '2026-12-12', title: '宋体标题与静态副本', text: '章节标题换中文宋体子集；五个内容容器补静态副本，不执行 JS 的爬虫也能读到内容。' },
+    { date: '2026-12-12', title: '上线', text: 'Netlify + GitHub Pages 之前的一版：分页器、终端、播放器、灯箱、命令面板全部就位。' }
+  ],
+
+  /* ---------- 访问统计（默认关闭，注册后填两行即生效） ----------
+     支持 umami / plausible / goatcounter 三种，main.js 里只有 12 行注入逻辑。
+     umami:      provider:'umami',      src:'https://xxx/script.js', websiteId:'xxxx'
+     plausible:  provider:'plausible',  src:'https://plausible.io/js/script.js'
+     goatcounter:provider:'goatcounter', src:'https://xxx.goatcounter.com/count' */
+  analytics: {
+    provider: '',
+    src: '',
+    websiteId: ''
+  },
+
   /* ---------- 页面底部 ---------- */
   footer: '© 2026 QINHE · AI 协作 · 无框架 · 无依赖'
 };
