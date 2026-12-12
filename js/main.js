@@ -3127,10 +3127,13 @@
   })();
 
   /* ============================================================
-   * 14. 首屏天气（open-meteo：免费、无 key、支持跨域）
+   * 14. 首屏天气（open-meteo 出数据，IP 定位出位置）
    * ------------------------------------------------------------
-   *  - 只在 #heroWeather 存在时跑；拿不到数据就保持 hidden，不留空位
-   *  - sessionStorage 缓存 30 分钟，失败静默（网络/墙/接口改版都别影响首屏）
+   *  位置优先级：localStorage 里 6 小时的定位结果 > IP 定位 > config 默认城市。
+   *  IP 服务按顺序试，谁先答应用谁；全挂了就用默认坐标。
+   *  关键细节：国内 IP 库常把江苏的用户标成苏州/上海，所以只要 IP 落在
+   *  和默认城市同一个省，就仍然显示默认城市名（南京），只是用 IP 的坐标算天气。
+   *  这样人在南京时不会跳成邻市，出门到外省又会自动跟随。
    * ============================================================ */
   (function weather() {
     var box = document.getElementById('heroWeather');
@@ -3159,43 +3162,155 @@
       95: ['雷阵雨', 'storm'], 96: ['雷阵雨', 'storm'], 99: ['雷暴', 'storm']
     };
 
-    var KEY = 'qh_weather';
-    var TTL = 30 * 60e3;
+    // 城市英文名 → 中文（没收录的照原样显示）
+    var CITY_CN = {
+      Beijing: '北京', Shanghai: '上海', Guangzhou: '广州', Shenzhen: '深圳',
+      Nanjing: '南京', Hangzhou: '杭州', Suzhou: '苏州', Chengdu: '成都',
+      Wuhan: '武汉', "Xi'an": '西安', Chongqing: '重庆', Tianjin: '天津',
+      Changsha: '长沙', Zhengzhou: '郑州', Qingdao: '青岛', Dalian: '大连',
+      Xiamen: '厦门', Fuzhou: '福州', Hefei: '合肥', Jinan: '济南',
+      Kunming: '昆明', Nanning: '南宁', Harbin: '哈尔滨', Shenyang: '沈阳',
+      Shijiazhuang: '石家庄', Taiyuan: '太原', Nanchang: '南昌', Guiyang: '贵阳',
+      Lanzhou: '兰州', Urumqi: '乌鲁木齐', Wuxi: '无锡', Ningbo: '宁波',
+      Changzhou: '常州', Nantong: '南通', Xuzhou: '徐州', Yangzhou: '扬州'
+    };
 
-    function paint(cur) {
+    // 省份英文名 → 中文（用来判断"同省"）
+    var PROV_CN = {
+      Jiangsu: '江苏', Zhejiang: '浙江', Anhui: '安徽', Shanghai: '上海',
+      Beijing: '北京', Tianjin: '天津', Chongqing: '重庆', Guangdong: '广东',
+      Shandong: '山东', Henan: '河南', Hubei: '湖北', Hunan: '湖南',
+      Sichuan: '四川', Fujian: '福建', Jiangxi: '江西', Hebei: '河北',
+      Shanxi: '山西', Shaanxi: '陕西', Liaoning: '辽宁', Jilin: '吉林',
+      Heilongjiang: '黑龙江', Yunnan: '云南', Guizhou: '贵州', Guangxi: '广西',
+      Gansu: '甘肃', Qinghai: '青海', Ningxia: '宁夏', Xinjiang: '新疆',
+      Tibet: '西藏', Xizang: '西藏', Hainan: '海南', InnerMongolia: '内蒙古',
+      'Inner Mongolia': '内蒙古'
+    };
+
+    // 依次尝试的 IP 定位服务；pick() 统一成 { lat, lon, city, region }
+    var PROVIDERS = [
+      {
+        url: 'https://ipinfo.io/json',
+        pick: function (j) {
+          if (!j || !j.loc) return null;
+          var a = String(j.loc).split(',');
+          if (a.length !== 2) return null;
+          return { lat: parseFloat(a[0]), lon: parseFloat(a[1]), city: j.city, region: j.region };
+        }
+      },
+      {
+        url: 'https://api.ip.sb/geoip',
+        pick: function (j) {
+          if (!j || !j.latitude) return null;
+          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region };
+        }
+      },
+      {
+        url: 'https://freeipapi.com/api/json',
+        pick: function (j) {
+          if (!j || !j.latitude) return null;
+          return { lat: j.latitude, lon: j.longitude, city: j.cityName, region: j.regionName };
+        }
+      },
+      {
+        url: 'https://ipwho.is/',
+        pick: function (j) {
+          if (!j || j.success === false || !j.latitude) return null;
+          return { lat: j.latitude, lon: j.longitude, city: j.city, region: j.region };
+        }
+      }
+    ];
+
+    var WKEY = 'qh_weather', GKEY = 'qh_geo';
+    var W_TTL = 30 * 60e3;      // 天气缓存 30 分钟
+    var G_TTL = 6 * 3600e3;     // 定位缓存 6 小时
+
+    function near(a, b) { return Math.abs(a - b) < 0.8; }
+
+    function provOf(region) {
+      if (!region) return '';
+      return PROV_CN[String(region).trim()] || '';
+    }
+
+    function paint(cur, loc) {
       if (!cur || cur.temperature_2m == null) return;
       var t = Math.round(cur.temperature_2m);
       var pair = MAP[cur.weather_code] || ['—', 'cloud'];
       var feel = cur.apparent_temperature == null ? null : Math.round(cur.apparent_temperature);
-      $('.hw-city', box).textContent = cfg.city;
+      $('.hw-city', box).textContent = loc.city;
       $('.hw-temp', box).textContent = t + '°';
       $('.hw-cond', box).textContent = pair[0];
       $('.hw-icon', box).innerHTML = ICONS[pair[1]] || ICONS.cloud;
-      box.title = cfg.city + ' ' + t + '°C ' + pair[0] +
+      box.title = loc.city + ' ' + t + '°C ' + pair[0] +
                   (feel != null && feel !== t ? '（体感 ' + feel + '°C）' : '');
-      box.setAttribute('aria-label', cfg.city + '当前天气 ' + t + ' 度 ' + pair[0]);
+      box.setAttribute('aria-label', loc.city + '当前天气 ' + t + ' 度 ' + pair[0]);
       box.hidden = false;
     }
 
-    var cached = null;
-    try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
-    if (cached && cached.t && Date.now() - cached.t < TTL) { paint(cached.d); return; }
+    function loadWeather(loc) {
+      var key = WKEY + '_' + loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2);
+      var cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { cached = null; }
+      if (cached && cached.t && Date.now() - cached.t < W_TTL) { paint(cached.d, loc); return; }
 
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : 0;
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : 0;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+            '&current=temperature_2m,apparent_temperature,weather_code&timezone=auto',
+            ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (timer) clearTimeout(timer);
+          var cur = j && j.current;
+          if (!cur) return;
+          paint(cur, loc);
+          try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: cur })); } catch (e) {}
+        })
+        .catch(function () { if (timer) clearTimeout(timer); });
+    }
 
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon +
-          '&current=temperature_2m,apparent_temperature,weather_code&timezone=auto',
-          ctrl ? { signal: ctrl.signal } : undefined)
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (timer) clearTimeout(timer);
-        var cur = j && j.current;
-        if (!cur) return;
-        paint(cur);
-        try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: cur })); } catch (e) {}
-      })
-      .catch(function () { if (timer) clearTimeout(timer); });
+    function withLocation() {
+      var fallback = { lat: cfg.lat, lon: cfg.lon, city: cfg.city };
+      if (!cfg.useIP) { loadWeather(fallback); return; }
+
+      var geo = null;
+      try { geo = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (e) { geo = null; }
+      if (geo && geo.t && Date.now() - geo.t < G_TTL && geo.lat) {
+        loadWeather({ lat: geo.lat, lon: geo.lon, city: geo.city || cfg.city });
+        return;
+      }
+
+      var idx = 0;
+      function next() {
+        if (idx >= PROVIDERS.length) { loadWeather(fallback); return; }
+        var p = PROVIDERS[idx++];
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : 0;
+        fetch(p.url, ctrl ? { signal: ctrl.signal } : undefined)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (timer) clearTimeout(timer);
+            var hit = p.pick(j);
+            if (!hit || !isFinite(hit.lat) || !isFinite(hit.lon)) { next(); return; }
+
+            var sameProv = cfg.region && provOf(hit.region) === cfg.region;
+            var sameCity = near(hit.lat, cfg.lat) && near(hit.lon, cfg.lon);
+            var city = (sameProv || sameCity) ? cfg.city
+                     : (CITY_CN[hit.city] || hit.city || cfg.city);
+
+            var loc = { lat: hit.lat, lon: hit.lon, city: city };
+            try {
+              localStorage.setItem(GKEY, JSON.stringify({ t: Date.now(), lat: loc.lat, lon: loc.lon, city: loc.city }));
+            } catch (e) {}
+            loadWeather(loc);
+          })
+          .catch(function () { if (timer) clearTimeout(timer); next(); });
+      }
+      next();
+    }
+
+    withLocation();
   })();
 
   /* 卡片 / 图集都是脚本现渲染的：pager.js 在解析期跑揭示动画时它们还不存在，
