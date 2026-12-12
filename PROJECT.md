@@ -531,6 +531,31 @@ node build-assets.mjs    # 重新生成字体子集 + images/skyrim/thumb/ 缩�
 - **RSS**：`config.changelog` 是唯一事实源，`node .qh-tools/build-feed.mjs` 生成 `feed.xml`；页脚 `UPDATED` 那格同时是 RSS 入口（`#footerUpdated a`），改日期时只写 `<a>` 里的文字，保留链接。
 - **统计（占位）**：`config.analytics = { provider, src, websiteId }`，支持 umami / plausible / goatcounter；配置为空时 `main.js` 里那 12 行注入逻辑什么都不做。注册后填两行即生效。
 
+### 4.18 部署状态：Netlify 免费额度用尽（2026-12-13 记录）
+
+> **现状**：代码全在 GitHub 上，线上站点停在 `20261213k`，新版本推不上去。
+
+- 起因：Netlify 团队月度 **credits 用尽**，控制台横幅原文：
+  *"Your published sites are still live, but production deploys and Agent Runners are paused… Upgrade your team or wait for your next billing cycle to resume."*
+- 影响面：**已发布站点仍在线**（只是内容停在旧版）；Deploys 列表里的历史版本都在，可以 `Publish deploy` 回滚（不重新构建）。
+- 处理决定（用户 2026-12-13）：**等下个计费周期**，不升级、不迁移。
+- 备用路径（试过一次，都不通）：
+  - GitHub Pages：`POST /repos/QINHEQWE/qinhe-site/pages` 返回 **403**，现有 PAT 只有 `Contents` 权限，需要补 `Pages: Read and write`。
+  - Cloudflare Pages：可行（免费、构建不限），但需要在浏览器里点一次 GitHub 授权。
+
+**恢复后怎么发**：直接 `git push` 即可，Netlify 会自动构建；若没触发，去 `Deploys → Trigger deploy → Deploy site`。
+
+**线上 vs 本地差了这些（所以不是"没区别"，是"还没发"）**：
+
+| 已推未发 | 提交 |
+| --- | --- |
+| 404 页、AVIF 图（22 张）、音频 57M→24M、RSS、统计占位、构建脚本 | `1635607` |
+| 首页天气（Open-Meteo + IP 定位 + 方案 B 回落南京） | `d8b1921` `a9b7782` `8e8edf7` |
+| mono 字体补中文回退（修宋体）、天气可读性、国家兜底 | `d2968fc` |
+| 作品页 3 列 / 页底下一章 / 手机页脚避让胶囊 / 缩略图对齐 | `378ed5f` |
+
+> 恢复部署后，记得顺手核一次：`?v=` 版本号、天气是否出现、`/nope` 是否落到 404 页、灯箱是否走 avif。
+
 ## 5. 关键坑（踩过，别再踩）
 
 ### 5.1 `file://` 下接 Web Audio 会让音频永久变哑 ⚠️ 最重要
