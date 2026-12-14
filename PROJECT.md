@@ -545,16 +545,38 @@ node build-assets.mjs    # 重新生成字体子集 + images/skyrim/thumb/ 缩�
 
 **恢复后怎么发**：直接 `git push` 即可，Netlify 会自动构建；若没触发，去 `Deploys → Trigger deploy → Deploy site`。
 
-**线上 vs 本地差了这些（所以不是"没区别"，是"还没发"）**：
+**尚未上线的积累（下次推送一次带上，都是细节打磨）**：
 
 | 已推未发 | 提交 |
 | --- | --- |
 | 404 页、AVIF 图（22 张）、音频 57M→24M、RSS、统计占位、构建脚本 | `1635607` |
-| 首页天气（Open-Meteo + IP 定位 + 方案 B 回落南京） | `d8b1921` `a9b7782` `8e8edf7` |
+| 站点地址收敛为 `qinhesys.netlify.app`（canonical/og/sitemap/robots/feed 统一由脚本改写） | `099d224` `6566ff4` |
+| 首页天气（Open-Meteo + IP 定位 + 方案 B：出境回落南京） | `d8b1921` `a9b7782` `8e8edf7` |
 | mono 字体补中文回退（修宋体）、天气可读性、国家兜底 | `d2968fc` |
+| 连接页 GitHub 卡片（第 6 张，2×3 补满） | `f85f577` |
 | 作品页 3 列 / 页底下一章 / 手机页脚避让胶囊 / 缩略图对齐 | `378ed5f` |
 
 > 恢复部署后，记得顺手核一次：`?v=` 版本号、天气是否出现、`/nope` 是否落到 404 页、灯箱是否走 avif。
+
+### 4.19 连接页 GitHub 卡（2026-12-14）
+
+> 用户要把 `github.com/QINHEQWE` 放进站点，位置没想好，最终采用「连接页第 6 张卡」。
+
+**为什么放连接页**
+- 语义一致：连接页说的是「在这些地方能找到我」，GitHub 是账号，不是作品。
+- 版式收益：原来 5 张时最后一张得通栏；6 张正好 2×3，三行等高（585×2）。
+- 不稀释作品页：作品页讲产出，仓库要不要算作品由作者决定，混进去会打架。
+
+**实现（三处，改一处要同步三处）**
+- `js/config.js` → `socials` 追加 `{ id:'github', name:'GitHub', handle:'@QINHEQWE', url:'https://github.com/QINHEQWE', desc:'代码 · 仓库' }`
+- `js/main.js` → `ICONS` 加 `github`（实心 octocat，`fill="currentColor" stroke="none"`）
+- `index.html` → `<!--STATIC:socials-->` 区块手写同款静态卡（爬虫副本）。**注意**：`.qh-tools/dump-static.mjs` 依赖 `playwright-core`，本机没装，所以这里是手写的，不是脚本生成的。
+
+**验证**：`#socials .social` 共 6 张、`grid-template-columns: 585px 585px`、桌面 1440 / 手机 390 都正常、console 无报错。
+
+**待办**：随下个计费周期一起推（见 4.18）。若以后想加强存在感，备选是「连接页底部通栏代码卡 + GitHub API 拉最近仓库」，接口 `api.github.com/users/QINHEQWE/repos?sort=pushed&per_page=3`，CORS 可用、未登录 60 次/小时，需 1 小时缓存。
+
+---
 
 ## 5. 关键坑（踩过，别再踩）
 
