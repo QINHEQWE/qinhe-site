@@ -240,7 +240,8 @@ window.SITE_CONFIG = {
     { id: 'xhs',      name: '小红书',   handle: '@QINHE',        url: 'https://www.xiaohongshu.com/user/profile/5c80d1610000000010026e33', desc: '笔记 · 种草' },
     { id: 'weibo',    name: '微博',     handle: '@QINHE',        url: 'https://weibo.com/u/5678303542', desc: '日常 · 动态' },
     { id: 'nexusmods',name: 'NexusMods', handle: 'QINHE777',     url: 'https://www.nexusmods.com/profile/QINHE777', desc: '天际 MOD · 作品' },
-    { id: 'netease',  name: '网易云音乐', handle: '我的主页',      url: 'https://music.163.com/#/my/m/music/playlist?id=400504425', desc: '歌单 · 我的收藏' }
+    { id: 'netease',  name: '网易云音乐', handle: '我的主页',      url: 'https://music.163.com/#/my/m/music/playlist?id=400504425', desc: '歌单 · 我的收藏' },
+    { id: 'github',   name: 'GitHub',    handle: '@QINHEQWE',    url: 'https://github.com/QINHEQWE', desc: '代码 · 仓库' }
   ],
 
   /* ---------- 终端里 whoami 命令输出的补充资料 ---------- */
