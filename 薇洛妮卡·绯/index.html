@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薇洛妮卡·绯 · 角色卡</title>
+<style>
+  :root{
+    --bg:#0c0b0b; --panel:#151313; --panel-2:#1c1919;
+    --line:rgba(243,239,232,.12); --ink:#f3efe8; --muted:#a79f95;
+    --crimson:#c0202c; --crimson-soft:rgba(192,32,44,.16);
+    --emerald:#3a9a78; --platinum:#d9d2c3;
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(12,11,11,.86);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:15px;letter-spacing:.16em}
+  .brand i{display:inline-block;width:6px;height:6px;background:var(--crimson);border-radius:50%}
+  .links{display:flex;gap:24px;font-size:13px;color:var(--muted)}
+  .links a:hover{color:var(--ink)}
+  .tag{font-size:11px;letter-spacing:.18em;color:var(--crimson);border:0.5px solid rgba(192,32,44,.5);padding:3px 9px;border-radius:99px}
+
+  .hero{padding:76px 0 72px;border-bottom:0.5px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+  .eyebrow{font-size:11.5px;letter-spacing:.3em;color:var(--crimson);margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6.4vw,68px);line-height:1.1;letter-spacing:.04em}
+  .latin{margin-top:12px;font-family:var(--serif);font-size:15px;letter-spacing:.22em;color:var(--muted)}
+  .lede{margin-top:26px;max-width:520px;color:var(--muted);font-size:15px}
+  .quote{margin-top:30px;padding:14px 0 14px 20px;border-left:2px solid var(--crimson);font-family:var(--serif);font-size:19px;line-height:1.6}
+  .quote small{display:block;margin-top:6px;font-family:var(--sans);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+  .stats{display:flex;gap:40px;margin-top:40px;flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--serif);font-size:24px;font-weight:500}
+  .stat span{font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
+  .portrait{position:relative;border:0.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .portrait img{width:100%;aspect-ratio:4/5;object-fit:cover}
+  .portrait figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;font-size:11.5px;letter-spacing:.12em;color:var(--ink);background:linear-gradient(to top,rgba(8,7,7,.78),rgba(8,7,7,0))}
+
+  section{padding:76px 0;border-bottom:0.5px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:34px}
+  .sec-head i{font-style:normal;font-size:11.5px;letter-spacing:.2em;color:var(--crimson)}
+  .sec-head h2{font-family:var(--serif);font-weight:500;font-size:25px;letter-spacing:.06em}
+  .sec-head p{margin-left:auto;font-size:12px;color:var(--muted);letter-spacing:.08em}
+
+  .rows{border-top:0.5px solid var(--line)}
+  .row{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:18px 0;border-bottom:0.5px solid var(--line)}
+  .row .k{font-family:var(--serif);font-size:14px;color:var(--platinum);letter-spacing:.08em}
+  .row .v{font-size:14.5px;color:var(--muted)}
+  .row .v strong{color:var(--ink);font-weight:500}
+
+  .looks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .look{background:var(--panel);border:0.5px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px;position:relative}
+  .look.main{border-color:rgba(192,32,44,.45)}
+  .look .badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;color:var(--muted)}
+  .look .badge b{font-weight:500;color:var(--crimson);border:0.5px solid rgba(192,32,44,.5);border-radius:99px;padding:2px 10px}
+  .look h3{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:.04em}
+  .look h3 span{font-size:12px;letter-spacing:.16em;color:var(--muted);margin-left:8px}
+  .look p{font-size:14px;color:var(--muted)}
+  .fixed{margin-top:auto;padding:14px 16px;background:var(--panel-2);border-radius:10px;font-size:13px;line-height:1.75;color:var(--ink);border-left:2px solid var(--crimson)}
+  .fixed em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.18em;color:var(--muted);margin-bottom:4px}
+
+  .layers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .layer{background:var(--panel);border:0.5px solid var(--line);border-radius:12px;padding:18px}
+  .layer .n{font-family:var(--serif);font-size:12px;color:var(--crimson);letter-spacing:.1em}
+  .layer h4{font-family:var(--serif);font-weight:500;font-size:15.5px;margin:8px 0 8px}
+  .layer p{font-size:13px;line-height:1.7;color:var(--muted)}
+
+  .consts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .const{background:var(--panel);border:0.5px solid var(--line);border-radius:12px;padding:20px;transition:border-color .25s,transform .25s}
+  .const:hover{border-color:rgba(192,32,44,.5);transform:translateY(-2px)}
+  .const .no{font-family:var(--serif);font-size:12px;color:var(--crimson);letter-spacing:.12em}
+  .const h4{font-family:var(--serif);font-weight:500;font-size:17px;margin:8px 0 6px}
+  .const p{font-size:13.5px;color:var(--muted)}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  .shot{border:0.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:11px 14px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .shot figcaption b{font-weight:500;color:var(--ink)}
+  .note{margin-top:18px;font-size:12.5px;color:var(--muted);max-width:760px}
+
+  .terms{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+  .term{display:flex;align-items:baseline;gap:10px;padding:12px 14px;background:var(--panel);border-radius:10px;font-size:13.5px}
+  .term .ok{color:var(--emerald);white-space:nowrap}
+  .term .no{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(167,159,149,.5);font-size:12.5px}
+  .term .ok::before{content:"✓ ";font-size:11px}
+  .term .no::before{content:"× ";text-decoration:none;display:inline-block}
+
+  footer{padding:38px 0 60px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer em{font-style:normal;color:var(--crimson);letter-spacing:.14em}
+  footer a{border-bottom:0.5px solid var(--line)}
+  footer a:hover{color:var(--ink)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  @media (max-width:920px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .layers{grid-template-columns:repeat(2,1fr)}
+    .consts{grid-template-columns:repeat(2,1fr)}
+    .looks{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+    .links{display:none}
+  }
+  @media (max-width:560px){
+    .layers,.consts,.terms{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr;gap:4px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><i></i>薇洛妮卡·绯</div>
+    <nav class="links">
+      <a href="#profile">档案</a>
+      <a href="#looks">造型</a>
+      <a href="#layers">妆造</a>
+      <a href="#consts">不可变</a>
+      <a href="#assets">素材</a>
+    </nav>
+    <span class="tag">角色卡</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero reveal in">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">CHARACTER CARD · 角色包 character-薇洛妮卡</div>
+        <h1>薇洛妮卡·绯</h1>
+        <div class="latin">VERONICA CRIMSON · LADY CRIMSON</div>
+        <p class="lede">国际顶奢高定屋的压轴超模，暗夜高定秀场的缪斯。冷艳、克制、掌控感极强——她不讨好镜头，只用目光审视镜头。电影感写实时尚大片质感，系列时尚短片的固定女主角。</p>
+        <blockquote class="quote">「看够了？那就记住我的名字，绯。」<small>说话方式 · 话少 · 声线低哑慵懒 · 短句</small></blockquote>
+        <div class="stats">
+          <div class="stat"><b>178 cm</b><span>身高</span></div>
+          <div class="stat"><b>27–29</b><span>年龄感</span></div>
+          <div class="stat"><b>压轴</b><span>高定秀场</span></div>
+          <div class="stat"><b>绯底</b><span>转身签名</span></div>
+        </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/look_L00.png" alt="薇洛妮卡·绯 定妆照 L00 候选A">
+        <figcaption>L00 定妆照 · 候选 A ｜ 4:5</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="profile">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>01</i><h2>档案</h2><p>人物小传</p></div>
+      <div class="rows reveal">
+        <div class="row"><div class="k">姓名</div><div class="v"><strong>薇洛妮卡·绯</strong>（Veronica Crimson），圈内称「绯小姐 / Lady Crimson」</div></div>
+        <div class="row"><div class="k">身份</div><div class="v">国际顶奢高定屋的<strong>压轴超模</strong>、暗夜高定秀场的缪斯；系列时尚短片的固定女主角</div></div>
+        <div class="row"><div class="k">时代与地域</div><div class="v">当代国际都会——秀场、红毯、夜色中的玻璃幕墙与石砌老街</div></div>
+        <div class="row"><div class="k">性格</div><div class="v">冷艳、克制、掌控感极强。<strong>不讨好镜头，只用目光审视镜头</strong>；越安静越有压迫感。对赞美无动于衷，对注视心知肚明。</div></div>
+        <div class="row"><div class="k">说话方式</div><div class="v">话少，声线低哑慵懒，短句，尾音带一点若即若离的挑逗与不容置疑。</div></div>
+        <div class="row"><div class="k">记忆点</div><div class="v">胸前黑灰色藤蔓花叶线条纹身；颈间深棕细绳的绿宝石吊坠；脑后垂至腰际的细长麻花辫；转身迈步时黑色漆皮高跟鞋底那一抹正红——她的<strong>「绯底签名」</strong>。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="looks">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>02</i><h2>两套造型</h2><p>一套一段，逐字复用</p></div>
+      <div class="looks">
+        <article class="look main reveal">
+          <div class="badge"><b>主造型</b> L01 · 已定妆</div>
+          <h3>绯底秀场<span>RUNWAY</span></h3>
+          <p>黑色贴身长礼服承担「压轴」的仪式感；红底高跟鞋是她每次转身留下的签名，镜头必须能捕捉到鞋底那一抹红。低明度黑色与铂金发、冷白皮形成冷艳对照；一点祖母绿与一点正红，是全身唯二亮色。剪裁贴身、深V、高开叉，是掌控者的自信，不是取悦。</p>
+          <div class="fixed"><em>固定描述 · 逐字复用</em>身穿黑色弹力缎面贴身长袖深V高开叉束腰礼服，袖侧交叉绑带镂空，腰侧金属扣饰，深V领口露出胸前纹身，高开叉至大腿、及地长裙摆；脚穿黑色漆皮尖头细高跟鞋，鞋底为鲜艳正红色。</div>
+        </article>
+        <article class="look reveal">
+          <div class="badge"><b>备选</b> L02 · 待生成</div>
+          <h3>歌剧院之夜<span>OPERA</span></h3>
+          <p>只换服装与配饰；发型、妆容、纹身、吊坠、体型不变。同一人在「秀场之后」的歌剧院 / 晚宴场合——丝绒和鱼尾比缎面更私密、更复古。</p>
+          <div class="fixed"><em>固定描述 · 逐字复用</em>身穿黑色丝绒抹胸心形领鱼尾长裙、拖地裙摆，双手黑色丝绒及肘长手套；同款深棕细绳绿宝石吊坠与祖母绿小耳坠；脚穿黑色漆皮尖头细高跟鞋，鞋底为鲜艳正红色。</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="layers">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>03</i><h2>妆造五层</h2><p>L01 绯底秀场</p></div>
+      <div class="layers">
+        <div class="layer reveal"><div class="n">01</div><h4>发型发色</h4><p>铂金金色长发；头顶侧分蓬松，一侧长刘海垂落脸侧轻掩眼角；脑后垂细长麻花辫至腰际；其余发丝松软微卷，随步伐轻扬。</p></div>
+        <div class="layer reveal"><div class="n">02</div><h4>妆容</h4><p>冷白缎光底妆，细腻皮肤纹理；平直微挑的浅金棕色眉；暖红棕微挑烟熏眼妆，衬琥珀红瞳；哑光豆沙玫瑰色唇；颧骨清冷修容；耳垂小黑钉。</p></div>
+        <div class="layer reveal"><div class="n">03</div><h4>服装</h4><p>黑色弹力缎面（略带皮革光泽）贴身长袖深V束腰礼服；深V领口露出胸前纹身；袖侧交叉绑带镂空；腰侧金属扣饰；束腰剪裁勾勒腰臀 S 曲线；高开叉至大腿；及地长裙摆。</p></div>
+        <div class="layer reveal"><div class="n">04</div><h4>配饰</h4><p>深棕色细绳项链 + 小颗祖母绿宝石吊坠（坠于锁骨下）；耳垂黑色小耳钉 / 耳骨夹；黑色漆皮尖头细高跟鞋，鞋底鲜艳正红色。</p></div>
+        <div class="layer reveal"><div class="n">05</div><h4>状态痕迹</h4><p>无。秀场压轴状态，干净精致；皮肤呈细腻缎光。精致如秀场压轴，无尘、无汗、无褶皱。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="consts">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>04</i><h2>不可变的六件事</h2><p>所有镜头必须保留</p></div>
+      <div class="consts">
+        <div class="const reveal"><div class="no">01</div><h4>铂金长发与长辫</h4><p>头顶侧分蓬松，一侧长刘海垂落脸侧，脑后细长麻花辫垂至腰际，其余发丝松软微卷。</p></div>
+        <div class="const reveal"><div class="no">02</div><h4>琥珀红眸 · 冷白瓷肌</h4><p>琥珀红色眼眸，眼尾微挑；冷白瓷肌；鹅蛋脸、高颧骨、清晰下颌线、挺直鼻梁、饱满嘴唇。</p></div>
+        <div class="const reveal"><div class="no">03</div><h4>胸前藤蔓纹身</h4><p>胸前蔓延的黑灰色藤蔓花叶线条纹身，深V领口处必须可见。</p></div>
+        <div class="const reveal"><div class="no">04</div><h4>祖母绿吊坠</h4><p>颈间深棕色细绳项链 + 小颗祖母绿宝石吊坠，坠于锁骨下。</p></div>
+        <div class="const reveal"><div class="no">05</div><h4>S 形曲线</h4><p>身高约 178cm，纤长高挑，腰臀 S 形曲线，双腿修长。</p></div>
+        <div class="const reveal"><div class="no">06</div><h4>绯底高跟</h4><p>黑色漆皮尖头细高跟鞋，鞋底为鲜艳正红色——转身时镜头必须捕捉到的那一抹红。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="assets">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>05</i><h2>参考素材</h2><p>已生成资产 · 候选 A</p></div>
+      <div class="gallery">
+        <figure class="shot reveal"><img src="assets/look_L00.png" alt="定妆照 候选A" loading="lazy"><figcaption><b>L00 定妆照</b><span>4:5 · 上半身造型</span></figcaption></figure>
+        <figure class="shot reveal"><img src="assets/sheet_turnaround.png" alt="三视图 候选A" loading="lazy"><figcaption><b>三视图</b><span>16:9 · 正 / 侧 / 背</span></figcaption></figure>
+        <figure class="shot reveal"><img src="assets/sheet_face.png" alt="脸部特写 候选A" loading="lazy"><figcaption><b>脸部特写</b><span>16:9 · 五官与妆容</span></figcaption></figure>
+      </div>
+      <p class="note">参考图各司其职：三视图负责脸、发型、体型与全身服装；脸部特写负责五官细节；定妆照负责上半身造型（纹身、吊坠、深V礼服、袖侧绑带）。生成时声明不继承参考图的水印、背景与平光。待补：表情集 ×7、L01 全身（9:16）、L02 半身与全身。</p>
+    </div>
+  </section>
+
+  <section id="terms" style="border-bottom:0">
+    <div class="wrap">
+      <div class="sec-head reveal"><i>06</i><h2>用语约定</h2><p>不要混用</p></div>
+      <div class="terms">
+        <div class="term reveal"><span class="ok">铂金金色</span><span class="no">金发 / 浅金 / 米金</span></div>
+        <div class="term reveal"><span class="ok">琥珀红色</span><span class="no">棕色 / 橙红</span></div>
+        <div class="term reveal"><span class="ok">黑色漆皮尖头细高跟鞋，鞋底鲜艳正红色</span><span class="no">红鞋 / 红底鞋</span></div>
+        <div class="term reveal"><span class="ok">黑灰色藤蔓花叶线条纹身</span><span class="no">花纹 / 刺青</span></div>
+        <div class="term reveal"><span class="ok">深棕色细绳项链 + 小颗祖母绿宝石吊坠</span><span class="no">绿项链 / 翡翠坠</span></div>
+        <div class="term reveal"><span class="ok">脑后垂细长麻花辫至腰际</span><span class="no">双股辫 / 双辫</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>薇洛妮卡·绯 · 角色卡 ｜ 角色包 character-薇洛妮卡</span>
+  <span><em>备注</em>　资料整理自 docs/01–06 与 L00 / 三视图 / 脸部特写 · <a href="../体态速写/index.html">另见：体态速写</a> · <a href="../白纱与铁石—背影造型评析.md">白纱与铁石</a></span>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
